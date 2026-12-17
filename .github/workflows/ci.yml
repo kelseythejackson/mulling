@@ -93,6 +93,25 @@ jobs:
         env:
           RESULT: ${{ needs.compat.result }}
 
+  # A pull request that changes the library (src/ or types/, set by changedFilePatterns in
+  # .changeset/config.json) needs a changeset. For a change users can't see: npx changeset add --empty
+  changeset:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # compares against the base branch's history
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx changeset status --since="origin/$BASE"
+        env:
+          BASE: ${{ github.base_ref }}
+
   # New or updated dependencies in a pull request: no known high-severity vulnerabilities.
   dependency-review:
     if: github.event_name == 'pull_request'
