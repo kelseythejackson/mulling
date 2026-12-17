@@ -4,14 +4,14 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## 1.1.0 — unreleased
 
-**Four new loaders**, so thinking, searching and the other moods each have three to choose from. The defaults don't change: thinking still shows Breath, searching Murmur and writing Tide, so nothing looks different after upgrading.
+**Four new loaders**, so thinking, searching and the other moods each have three to choose from, and **a new look for the original eight**. The defaults don't change: thinking still shows Breath, searching Murmur and writing Tide, but all three look different after upgrading (see Changed).
 
 ### Added
 
-- **Ember** (`ember`, CSS), for thinking: a small dot with a soft glow that swells and settles. The quietest of the twelve. Its calm version hides the glow and fades the dot
-- **Skim** (`skim`, CSS), for searching: three lines like a list of results, with a highlight passing along each in turn. Its calm version is three plain lines, so it never looks like part-filled progress bars
-- **Sweep** (`sweep`, canvas), for searching: a radar line turning around a ring, lighting up points as it passes
-- **Hum** (`hum`, canvas), for an AI speaking aloud: one wave line rising and falling like a voice. It pairs with Pond, for listening
+- **Ember** (`ember`, CSS), for thinking: a small dot that swells and sends out thin rings, like a slow pulse. The quietest of the twelve. Its calm version hides the rings and fades the dot
+- **Skim** (`skim`, CSS), for searching: three lines like a list of results, read one at a time by a soft band moving down them. Its calm version is three plain lines, so it never looks like part-filled progress bars
+- **Sweep** (`sweep`, canvas), for searching: a radar line turning with a fading trail, lighting up points as it passes
+- **Hum** (`hum`, canvas), for an AI speaking aloud: a row of dots riding a wave that rises and falls like a voice. It pairs with Pond, for listening
 - All four follow the text color, keep their shape at 16px, have a calm version for reduced motion, and switch to system colors in forced-colors modes. Each can be imported on its own from `mulling/loaders`
 - **Docs for coding agents.** The docs site now has [llms.txt](https://kelseythejackson.github.io/mulling/llms.txt), a short guide to Mulling and its pages, and `llms-full.txt`, every page as Markdown in one file. Both are rebuilt with the site, so they match the docs
 
@@ -22,7 +22,17 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
-- Everything (`mulling`) is now 10.7 kB compressed, up from 9.6 kB, and its size budget is 10.75 kB. The two fixes above add about 60 bytes to core; the budget for core with the three state loaders is now 7.85 kB. The new loaders themselves add nothing to core, the state loaders or the React and Vue components: they're left out unless you import them
+- **The original eight loaders have a new look.** Each was redesigned to read more clearly at 16–20px. Names, options and timing are unchanged:
+  - **Breath:** two see-through blobs that drift through each other, instead of one
+  - **Orbit:** the three dots circle a faint track, so they read as orbiting rather than scattered
+  - **Tide:** three wide bars instead of five thin ones, which blurred together at small sizes
+  - **Blink:** a line-drawn face instead of a filled one, so it sits lightly next to text and icons
+  - **Murmur:** nine dots linked to their nearest neighbors, like sources being connected, instead of a flock with trails
+  - **Coil:** a line of shrinking beads that winds into a spiral as the whole spiral turns, instead of a tapering line
+  - **Scribble:** a pen writing loops along a line, like handwriting, instead of tracing one looping figure
+  - **Pond:** round rings instead of wobbly ones
+- **Blink's eyes are the loader color.** With an outline face, the eyes sit on the page rather than on a filled head, so they no longer switch to white or near-black. `--mulling-eye` still sets them. `contrastVar` still works for custom loaders
+- Everything (`mulling`) is now 10.9 kB compressed, up from 9.6 kB, and its size budget is 10.95 kB. The two fixes above add about 60 bytes to core, and the redesigned Breath, Murmur and Tide about 140 more to core with the three state loaders, whose budget is now 7.95 kB. The new loaders themselves add nothing to core, the state loaders or the React and Vue components: they're left out unless you import them
 - `allLoaders` lists the twelve loaders CSS first, then canvas, each roughly by state
 
 ## 1.0.0 — 2026-11-17
@@ -33,6 +43,16 @@ The API is now stable: see "Stability" in the README for what that covers. Upgra
 
 ### Changed
 
+- **The original eight loaders have a new look.** Each was redesigned to read more clearly at 16–20px. Names, options and timing are unchanged:
+  - **Breath:** two see-through blobs that drift through each other, instead of one
+  - **Orbit:** the three dots circle a faint track, so they read as orbiting rather than scattered
+  - **Tide:** three wide bars instead of five thin ones, which blurred together at small sizes
+  - **Blink:** a line-drawn face instead of a filled one, so it sits lightly next to text and icons
+  - **Murmur:** nine dots linked to their nearest neighbors, like sources being connected, instead of a flock with trails
+  - **Coil:** a line of shrinking beads that winds into a spiral as the whole spiral turns, instead of a tapering line
+  - **Scribble:** a pen writing loops along a line, like handwriting, instead of tracing one looping figure
+  - **Pond:** round rings instead of wobbly ones
+- **Blink's eyes are the loader color.** With an outline face, the eyes sit on the page rather than on a filled head, so they no longer switch to white or near-black. `--mulling-eye` still sets them. `contrastVar` still works for custom loaders
 - **The last of the old "tl" names are gone.** Custom properties are now `--mulling-done`, `--mulling-error` and `--mulling-eye`; custom loaders use `--mulling-color`, `--mulling-duration` and the `mulling-animate` class. The old names (`--tl-done`, `--tl-error`, `--tl-eye`, `--tl-c`, `--tl-dur`, `tl-a`) keep working until 2.0, and a custom loader that uses them warns once. Internal class names are now `mulling-*`. This adds about 0.15 kB compressed
 - **`<mulling-status>` reports invalid attributes**, like `mount()` does, instead of silently using the default. The warning names the element and attribute
 - **Warnings say what to write instead**: they list the accepted values, suggest the nearest match for a mistyped loader or state ("Did you mean "orbit"?"), and give an example for sizes and speeds. Colors are checked with the browser's CSS parser, so `color: 'blurple'` now warns
@@ -145,6 +165,16 @@ Custom loaders, and smaller bundles. `import 'thinking-loaders'` works as before
 
 ### Changed
 
+- **The original eight loaders have a new look.** Each was redesigned to read more clearly at 16–20px. Names, options and timing are unchanged:
+  - **Breath:** two see-through blobs that drift through each other, instead of one
+  - **Orbit:** the three dots circle a faint track, so they read as orbiting rather than scattered
+  - **Tide:** three wide bars instead of five thin ones, which blurred together at small sizes
+  - **Blink:** a line-drawn face instead of a filled one, so it sits lightly next to text and icons
+  - **Murmur:** nine dots linked to their nearest neighbors, like sources being connected, instead of a flock with trails
+  - **Coil:** a line of shrinking beads that winds into a spiral as the whole spiral turns, instead of a tapering line
+  - **Scribble:** a pen writing loops along a line, like handwriting, instead of tracing one looping figure
+  - **Pond:** round rings instead of wobbly ones
+- **Blink's eyes are the loader color.** With an outline face, the eyes sit on the page rather than on a filled head, so they no longer switch to white or near-black. `--mulling-eye` still sets them. `contrastVar` still works for custom loaders
 - Each loader's styles are added to the page the first time it's shown, instead of all at once
 - Each built-in loader lives in its own file in `src/loaders/`, which is also what the demo's code panel shows
 - `LoaderType` now accepts any name, so custom loaders type-check; built-in names still autocomplete (`BuiltInLoaderType` is the strict list). Code with an exhaustive `switch` over `LoaderType` will need a default case
@@ -173,6 +203,16 @@ AI states. No breaking changes: code that only uses `type` works as before.
 
 ### Changed
 
+- **The original eight loaders have a new look.** Each was redesigned to read more clearly at 16–20px. Names, options and timing are unchanged:
+  - **Breath:** two see-through blobs that drift through each other, instead of one
+  - **Orbit:** the three dots circle a faint track, so they read as orbiting rather than scattered
+  - **Tide:** three wide bars instead of five thin ones, which blurred together at small sizes
+  - **Blink:** a line-drawn face instead of a filled one, so it sits lightly next to text and icons
+  - **Murmur:** nine dots linked to their nearest neighbors, like sources being connected, instead of a flock with trails
+  - **Coil:** a line of shrinking beads that winds into a spiral as the whole spiral turns, instead of a tapering line
+  - **Scribble:** a pen writing loops along a line, like handwriting, instead of tracing one looping figure
+  - **Pond:** round rings instead of wobbly ones
+- **Blink's eyes are the loader color.** With an outline face, the eyes sit on the page rather than on a filled head, so they no longer switch to white or near-black. `--mulling-eye` still sets them. `contrastVar` still works for custom loaders
 - Bundle size budget raised from 6 kB to 7 kB (brotli). States, endings, cross-fades and the announcer add about 1.2 kB; the full library is now 6.3 kB. Per-loader imports, planned for 1.0, will let apps ship only what they use
 
 ### Fixed
@@ -194,6 +234,16 @@ Faster, sturdier, better tested. No breaking changes.
 
 ### Changed
 
+- **The original eight loaders have a new look.** Each was redesigned to read more clearly at 16–20px. Names, options and timing are unchanged:
+  - **Breath:** two see-through blobs that drift through each other, instead of one
+  - **Orbit:** the three dots circle a faint track, so they read as orbiting rather than scattered
+  - **Tide:** three wide bars instead of five thin ones, which blurred together at small sizes
+  - **Blink:** a line-drawn face instead of a filled one, so it sits lightly next to text and icons
+  - **Murmur:** nine dots linked to their nearest neighbors, like sources being connected, instead of a flock with trails
+  - **Coil:** a line of shrinking beads that winds into a spiral as the whole spiral turns, instead of a tapering line
+  - **Scribble:** a pen writing loops along a line, like handwriting, instead of tracing one looping figure
+  - **Pond:** round rings instead of wobbly ones
+- **Blink's eyes are the loader color.** With an outline face, the eyes sit on the page rather than on a filled head, so they no longer switch to white or near-black. `--mulling-eye` still sets them. `contrastVar` still works for custom loaders
 - Web components share one stylesheet instead of each adding its own `<style>` tag
 - With reduced motion, canvas loaders draw one still frame and fade with CSS, instead of redrawing every frame
 - Canvas colors update when the theme changes, instead of being re-read every second

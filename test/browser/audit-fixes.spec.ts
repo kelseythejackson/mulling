@@ -159,14 +159,26 @@ test.describe('3. canvas colors come from the page', () => {
     expect(px.slice(0, 3)).toEqual([255, 0, 0]);
   });
 
-  test('blink picks dark eyes on a light oklch body', async ({ page }) => {
+  test('contrastVar picks a dark color for a light oklch body', async ({ page }) => {
     await open(page);
     const eye = await page.evaluate(() => {
       const el = document.getElementById('scratch')!;
-      (window as any).TL.mount(el, { type: 'blink', size: 64, color: 'oklch(0.95 0.15 100)' });
-      return getComputedStyle(el.querySelector('.mulling-blink i')!).backgroundColor;
+      const TL = (window as any).TL;
+      TL.use({
+        type: 'eyed',
+        name: 'Eyed',
+        tech: 'css',
+        description: 'A test loader.',
+        reducedMotion: 'Fades.',
+        html: '<i></i>',
+        css: '',
+        base: 1,
+        contrastVar: '--eyed-eye',
+      });
+      TL.mount(el, { type: 'eyed', size: 64, color: 'oklch(0.95 0.15 100)' });
+      return getComputedStyle(el.querySelector('.mulling-wrap')!).getPropertyValue('--eyed-eye').trim();
     });
-    expect(eye).toBe('rgb(27, 31, 46)');
+    expect(eye).toBe('#1b1f2e');
   });
 
   test('a color transition on <body> is picked up when it ends', async ({ page }) => {

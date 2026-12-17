@@ -1,10 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSSRApp, h } from 'vue';
 import { renderToString } from 'vue/server-renderer';
-import { allLoaders, cssFor, defineElement, mount } from '../src';
+import { allLoaders, cssFor, defineElement, mount, use } from '../src';
 import { contrast, parseColor } from '../src/color';
 import { resetAnnouncer } from '../src/announcer';
-import { blink } from '../src/loaders/blink';
 import { coil } from '../src/loaders/coil';
 import { orbit } from '../src/loaders/orbit';
 import { calmCss, coreCss, resetStyles } from '../src/styles';
@@ -152,9 +151,21 @@ describe('5. paths that had no tests', () => {
     expect(cssFor([coil])).toBe(coreCss);
   });
 
-  it('contrastVar picks a readable eye color for the loader’s color', () => {
-    const light = mount(box(), { type: 'blink', color: '#ffffff' });
-    const eye = () => light.element.querySelector<HTMLElement>('.mulling-wrap')!.style.getPropertyValue(blink.contrastVar!);
+  it('contrastVar picks a readable color for the loader’s color', () => {
+    // No built-in loader uses contrastVar since Blink became an outline, but custom loaders can.
+    use({
+      type: 'eyed',
+      name: 'Eyed',
+      tech: 'css',
+      description: 'A test loader.',
+      reducedMotion: 'Fades.',
+      html: '<i></i>',
+      css: '',
+      base: 1,
+      contrastVar: '--eyed-eye',
+    });
+    const light = mount(box(), { type: 'eyed', color: '#ffffff' });
+    const eye = () => light.element.querySelector<HTMLElement>('.mulling-wrap')!.style.getPropertyValue('--eyed-eye');
     const onLight = eye();
     light.update({ color: '#000000' });
     expect(onLight).not.toBe('');

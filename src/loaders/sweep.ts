@@ -12,7 +12,7 @@ export const sweep: CanvasLoaderDef = {
   type: 'sweep',
   name: 'Sweep',
   tech: 'canvas',
-  description: 'A radar line turning around a ring, lighting up points as it passes. For looking things up.',
+  description: 'A radar line turning with a fading trail, lighting up points as it passes. For looking things up.',
   reducedMotion: 'Sweep freezes in place and fades.',
   /** w: size in CSS pixels · t: seconds · c: color */
   paint: (ctx, w, t, c) => {
@@ -27,23 +27,29 @@ export const sweep: CanvasLoaderDef = {
     ctx.lineCap = 'round';
     ctx.lineWidth = lw;
 
-    // The ring.
-    ctx.globalAlpha = 0.28;
+    // The trail behind the line, with its outer edge drawn as an arc: there's no ring, so the trail draws its own.
+    // Both go first, on the empty canvas, solid, then a conic gradient erases them from nothing at the line to
+    // everything at the trail's far end, so they fade smoothly in any color.
+    const SPAN = 1.1;
+    ctx.globalAlpha = 0.24;
     ctx.beginPath();
-    ctx.arc(cx, cy, R, 0, TAU);
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, R, a - SPAN, a);
+    ctx.closePath();
+    ctx.fill();
+    ctx.globalAlpha = 0.55;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, a - SPAN, a);
     ctx.stroke();
-
-    // The trail: thin wedges behind the line, fading out.
-    const SLICES = 14,
-      SPAN = 1.1;
-    for (let i = 0; i < SLICES; i++) {
-      ctx.globalAlpha = 0.2 * (1 - i / SLICES);
-      ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.arc(cx, cy, R, a - (SPAN * (i + 1)) / SLICES, a - (SPAN * i) / SLICES + 0.01);
-      ctx.closePath();
-      ctx.fill();
-    }
+    const fade = ctx.createConicGradient(a - SPAN, cx, cy);
+    fade.addColorStop(0, '#000');
+    fade.addColorStop(SPAN / TAU, '#0000');
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.fillStyle = fade;
+    ctx.fillRect(0, 0, w, w);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = c;
 
     // Points: three per turn, each lit as the line passes it, then fading. The last turn's still fade out.
     const rev = Math.floor(turn);

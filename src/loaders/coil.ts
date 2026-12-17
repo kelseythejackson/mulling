@@ -6,40 +6,28 @@ export const coil: CanvasLoaderDef = {
   type: 'coil',
   name: 'Coil',
   tech: 'canvas',
-  description: 'A tapered line that draws itself into a spiral, then unwinds.',
+  description: 'A line of shrinking beads that winds itself into a spiral, then unwinds.',
   reducedMotion: 'Shows the full spiral and fades.',
   /** w: size in CSS pixels · t: seconds · c: color */
   paint: (ctx, w, t, c) => {
     const p = (t % 3) / 3;
     const ease = (x: number) => (x < 0.5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2);
     const grow = p < 0.62 ? ease(p / 0.62) : 1 - ease((p - 0.62) / 0.38);
-    const maxTheta = 3 * Math.PI * Math.max(0.04, grow);
+    // Never shorter than a short arc, so there is always something on screen.
+    const maxTheta = 3 * Math.PI * Math.max(0.14, grow);
     const R = w * 0.38,
-      cx = w / 2,
-      cy = w / 2;
-    ctx.strokeStyle = c;
+      STEP = Math.PI / 8,
+      // The whole spiral turns slowly, so it never sits still while it's at its shortest or longest.
+      spin = t * 0.9;
     ctx.fillStyle = c;
-    ctx.lineCap = 'round';
-    let px = 0,
-      py = 0;
-    const steps = 70;
-    for (let i = 0; i <= steps; i++) {
-      const th = (maxTheta * i) / steps;
-      const r = R * (1 - th / (3.4 * Math.PI)) + Math.sin(th * 6 + t * 2) * w * 0.008;
-      const x = cx + Math.cos(th - Math.PI / 2) * r;
-      const y = cy + Math.sin(th - Math.PI / 2) * r;
-      if (i > 0) {
-        ctx.lineWidth = w * (0.075 - (0.045 * i) / steps);
-        ctx.beginPath();
-        ctx.moveTo(px, py);
-        ctx.lineTo(x, y);
-        ctx.stroke();
-      }
-      px = x;
-      py = y;
+    // Beads sit at fixed points along the spiral, so they appear one by one as it winds. The newest one grows
+    // in rather than popping. Beads, unlike a tapering line, have no thin end to vanish at 16px.
+    for (let th = 0; th <= maxTheta; th += STEP) {
+      const r = R * (1 - th / (3.4 * Math.PI));
+      const s = Math.max(w * (0.05 - (0.028 * th) / (3 * Math.PI)), 0.9) * Math.min(1, (maxTheta - th) / STEP + 0.25);
+      ctx.beginPath();
+      ctx.arc(w / 2 + Math.sin(th + spin) * r, w / 2 - Math.cos(th + spin) * r, s, 0, TAU);
+      ctx.fill();
     }
-    ctx.beginPath();
-    ctx.arc(px, py, w * 0.045, 0, TAU);
-    ctx.fill();
   },
 };
