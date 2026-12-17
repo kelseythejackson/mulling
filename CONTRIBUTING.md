@@ -36,6 +36,50 @@ A loader built for your own app doesn't need to be in this repo: pass the same o
 
 Follow [VOICE.md](VOICE.md): the voice, spelling (American), page names and a glossary of plain explanations. After a change that affects bundle size, run `npm run build && npm run sizes` to update the figures the docs print.
 
+## Add a changeset
+
+A pull request that changes the library, anything in `src/` or `types/`, needs a changeset: a short file that says how the version should change and what the changelog should say. CI fails without one.
+
+```sh
+npx changeset
+```
+
+It asks for the kind of change and a summary, then writes a file in `.changeset/`. Commit it with your change.
+
+| Kind | Use it for |
+| --- | --- |
+| `patch` | A fix that changes no API, such as a loader drawn wrong or a typo in a message |
+| `minor` | Something new that existing code keeps working with, such as a loader, an option or a redesign |
+| `major` | A breaking change (see below) |
+
+Write the summary as the changelog will read, following [VOICE.md](VOICE.md): what users get first, the loader or option in bold, then its type in code.
+
+```md
+---
+'mulling': minor
+---
+
+**Ripple** (`ripple`, CSS), for listening: three rings widening from a dot. Its calm version is the dot alone
+```
+
+Changelog entries don't end with a period.
+
+The changelog groups entries under Added, Changed, Deprecated, Removed, Fixed and Security. A `minor` changeset goes under Added, a `patch` under Fixed and a `major` under Changed. For another section, start the summary with its name and a colon:
+
+```md
+---
+'mulling': minor
+---
+
+Changed: **Tide's bars are rounded.** Set `--mulling-radius: 0` for square ones
+```
+
+A change is breaking if it removes or renames an export, a loader type, a CSS custom property, a `mulling-*` class or the `Mulling` global; renames `dist/mulling.umd.js`; changes a default loader; or raises `engines` or a peer dependency's minimum. Start its summary with **Breaking:** and add a section to [MIGRATING.md](MIGRATING.md) with code before and after.
+
+For a change users can't see, such as a refactor or a new test, add an empty changeset instead: `npx changeset add --empty`.
+
+Don't edit `version` in `package.json` or `CHANGELOG.md` yourself: a release writes both from the changesets.
+
 ## Before opening a pull request
 
 ```sh

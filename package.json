@@ -139,7 +139,9 @@
     "check:actions": "node scripts/check-actions.mjs",
     "test:site": "node site/scripts/check-site.mjs",
     "demo:gif": "vite demo/readme-gif --port 5181 --strictPort",
-    "check:publint": "publint --strict"
+    "check:publint": "publint --strict",
+    "changeset": "changeset",
+    "version-packages": "changeset version && node scripts/changelog.mjs && npm install --package-lock-only --ignore-scripts --no-audit --no-fund && biome format --write package.json"
   },
   "size-limit": [
     {
@@ -216,6 +218,7 @@
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
     "@biomejs/biome": "^1.9.4",
+    "@changesets/cli": "^3.2.0",
     "@playwright/test": "^1.49.1",
     "@size-limit/preset-small-lib": "^11.1.6",
     "@types/react": "^18.3.12",
