@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "demo-gif",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "demo:gif"],
+      "port": 5181
+    }
+  ]
+}
