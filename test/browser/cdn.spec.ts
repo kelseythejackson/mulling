@@ -7,7 +7,8 @@ import { expect, test } from '@playwright/test';
 // so this test serves the built file the same way and checks it still runs.
 const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
 const cdnType: Record<string, string> = { js: 'application/javascript; charset=utf-8', cjs: 'application/node' };
-const snippetSources = ['README.md', 'site/src/content/docs/start/installation.mdx', 'site/src/content/docs/start/quick-start.mdx'];
+// The pages that print the script tag. Quick start doesn't: it starts from an installed Mulling and links to Installation.
+const snippetSources = ['README.md', 'site/src/content/docs/start/installation.mdx'];
 
 test('the CDN file is a .js file and the docs point at it', () => {
   const file = String(pkg.jsdelivr).replace(/^\.\//, '');
