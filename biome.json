@@ -22,7 +22,11 @@
       "test/browser/__screenshots__",
       "types/jsx.d.cts",
       "test-results",
-      "playwright-report"
+      "playwright-report",
+      ".github/agents",
+      ".github/hooks",
+      ".github/skills",
+      ".impeccable"
     ]
   },
   "formatter": {
