@@ -2,7 +2,7 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
-## 1.1.0 — unreleased
+## 1.1.0 — 2026-12-17
 
 **Four new loaders**, so thinking, searching and the other moods each have three to choose from, and **a new look for the original eight**. The defaults don't change: thinking still shows Breath, searching Murmur and writing Tide, but all three look different after upgrading (see Changed).
 

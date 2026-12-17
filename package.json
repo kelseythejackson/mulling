@@ -1,6 +1,6 @@
 {
   "name": "mulling",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Loading states for AI chat and agents: thinking, searching, writing, done and error. Accessible, with calm reduced-motion versions. React, Vue and a web component.",
   "type": "module",
   "main": "./dist/mulling.cjs",
@@ -8,13 +8,27 @@
   "types": "./dist/types/index.d.ts",
   "typesVersions": {
     "*": {
-      "core": ["./dist/types/core.d.ts"],
-      "loaders": ["./dist/types/loaders/index.d.ts"],
-      "react": ["./dist/types/react/index.d.ts"],
-      "react/core": ["./dist/types/react/core.d.ts"],
-      "vue": ["./dist/types/vue/index.d.ts"],
-      "vue/core": ["./dist/types/vue/core.d.ts"],
-      "jsx": ["./types/jsx.d.ts"]
+      "core": [
+        "./dist/types/core.d.ts"
+      ],
+      "loaders": [
+        "./dist/types/loaders/index.d.ts"
+      ],
+      "react": [
+        "./dist/types/react/index.d.ts"
+      ],
+      "react/core": [
+        "./dist/types/react/core.d.ts"
+      ],
+      "vue": [
+        "./dist/types/vue/index.d.ts"
+      ],
+      "vue/core": [
+        "./dist/types/vue/core.d.ts"
+      ],
+      "jsx": [
+        "./types/jsx.d.ts"
+      ]
     }
   },
   "exports": {
@@ -100,7 +114,10 @@
   },
   "unpkg": "./dist/mulling.umd.js",
   "jsdelivr": "./dist/mulling.umd.js",
-  "files": ["dist", "types"],
+  "files": [
+    "dist",
+    "types"
+  ],
   "sideEffects": [
     "./dist/mulling.js",
     "./dist/mulling.cjs",
@@ -159,13 +176,17 @@
     {
       "name": "React component on core (React itself excluded)",
       "path": "dist/react-core.js",
-      "ignore": ["react"],
+      "ignore": [
+        "react"
+      ],
       "limit": "7.5 kB"
     },
     {
       "name": "Vue component on core (Vue itself excluded)",
       "path": "dist/vue-core.js",
-      "ignore": ["vue"],
+      "ignore": [
+        "vue"
+      ],
       "limit": "7.5 kB"
     }
   ],
