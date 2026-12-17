@@ -13,6 +13,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 - **Sweep** (`sweep`, canvas), for searching: a radar line turning around a ring, lighting up points as it passes
 - **Hum** (`hum`, canvas), for an AI speaking aloud: one wave line rising and falling like a voice. It pairs with Pond, for listening
 - All four follow the text color, keep their shape at 16px, have a calm version for reduced motion, and switch to system colors in forced-colors modes. Each can be imported on its own from `mulling/loaders`
+- **Docs for coding agents.** The docs site now has [llms.txt](https://kelseythejackson.github.io/mulling/llms.txt), a short guide to Mulling and its pages, and `llms-full.txt`, every page as Markdown in one file. Both are rebuilt with the site, so they match the docs
 
 ### Fixed
 

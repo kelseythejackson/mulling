@@ -65,6 +65,7 @@ In React, `<Mulling state={status} />` from `mulling/react`; in Vue, `<Mulling :
 | Look up an option                                | [Options](https://kelseythejackson.github.io/mulling/reference/options/)             |
 | Check accessibility, bundle size or a strict CSP | [Before you ship](https://kelseythejackson.github.io/mulling/accessibility/)         |
 | Know what can change between versions            | [Stability](https://kelseythejackson.github.io/mulling/reference/stability/)         |
+| Give a coding agent or AI assistant the docs     | [llms.txt](https://kelseythejackson.github.io/mulling/llms.txt)                      |
 
 ## Running locally
 
