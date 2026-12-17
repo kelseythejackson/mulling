@@ -47,6 +47,41 @@ describe('B9. a loader that is not on the page yet stays quiet', () => {
   });
 });
 
+describe('1.1: a hidden loader stays quiet until it is shown', () => {
+  it('mount(): quiet while an ancestor is hidden, speaks at the next change once shown', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'requestAnimationFrame'] });
+    const wrap = box();
+    wrap.hidden = true;
+    const handle = mount(wrap.appendChild(document.createElement('div')), { state: 'thinking' });
+    vi.advanceTimersByTime(300);
+    expect(region()?.textContent ?? '').toBe('');
+    wrap.hidden = false;
+    handle.update({ state: 'searching' });
+    vi.advanceTimersByTime(300);
+    expect(region()!.textContent).toBe('Searching');
+  });
+
+  it('<mulling-status hidden>: quiet on load, speaks when its hidden attribute is removed', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'requestAnimationFrame'] });
+    const el = document.createElement('mulling-status');
+    el.hidden = true;
+    document.body.appendChild(el);
+    vi.advanceTimersByTime(300);
+    expect(region()?.textContent ?? '').toBe('');
+    el.hidden = false;
+    await Promise.resolve(); // the element re-checks in a microtask
+    vi.advanceTimersByTime(300);
+    expect(region()!.textContent).toBe('Loading');
+  });
+
+  it('is unchanged for a visible loader without a state: it still says "Loading"', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'requestAnimationFrame'] });
+    document.body.appendChild(document.createElement('mulling-status'));
+    vi.advanceTimersByTime(300);
+    expect(region()!.textContent).toBe('Loading');
+  });
+});
+
 describe('C1. label with a state warns, instead of silently doing nothing', () => {
   it('from mount()', () => {
     mount(box(), { state: 'searching', label: 'Reading files' });

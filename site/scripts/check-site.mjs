@@ -97,6 +97,43 @@ let failures = 0;
       }
     }
   }
+  // llms.txt and llms-full.txt (built by site/src/llms.ts): both exist, and every link in them to the docs
+  // reaches a page and anchor. Their links are full URLs to the published site, so only the path is checked.
+  const siteHost = new URL(
+    process.env.SITE_URL ?? JSON.parse(await readFile(new URL('../../package.json', import.meta.url), 'utf8')).homepage,
+  ).host;
+  for (const file of ['llms.txt', 'llms-full.txt']) {
+    if (!existsSync(join(dist, file))) {
+      failures++;
+      console.log(`✗ ${file} is missing from the built site`);
+      continue;
+    }
+    // Code samples aren't links.
+    const text = (await readFile(join(dist, file), 'utf8')).replace(/^(`{3,}|~{3,})[\s\S]*?^\1/gm, '');
+    for (const [, href] of text.matchAll(/\]\((https?:[^)\s]+)\)/g)) {
+      const url = new URL(href);
+      if (url.host !== siteHost || !url.pathname.startsWith(`${prefix}/`)) continue;
+      const path = url.pathname.slice(prefix.length);
+      if (/\.txt$/.test(path)) {
+        if (!existsSync(join(dist, path))) {
+          failures++;
+          console.log(`✗ broken link in ${file}: ${href}`);
+        }
+        continue;
+      }
+      checked++;
+      if (!(path in html)) {
+        failures++;
+        console.log(`✗ broken link in ${file}: ${href}`);
+        continue;
+      }
+      const hash = decodeURIComponent(url.hash.slice(1));
+      if (hash && !ids(html[path]).has(hash)) {
+        failures++;
+        console.log(`✗ link to a missing anchor in ${file}: ${href}`);
+      }
+    }
+  }
   const orphans = pages.filter((p) => p !== '/' && !p.startsWith('/404') && !linkedTo.has(p));
   for (const p of orphans) {
     failures++;
@@ -106,9 +143,17 @@ let failures = 0;
 }
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
-for (const theme of process.env.SKIP_AXE ? [] : ['light', 'dark']) {
+// Both site styles (Moonwalk, Orbit), each in light and dark mode.
+const looks = ['moonwalk', 'orbit'].flatMap((style) => ['light', 'dark'].map((theme) => [style, theme]));
+for (const [style, theme] of process.env.SKIP_AXE ? [] : looks) {
   const ctx = await browser.newContext({ colorScheme: theme });
-  await ctx.addInitScript((t) => localStorage.setItem('starlight-theme', t), theme);
+  await ctx.addInitScript(
+    ([s, t]) => {
+      localStorage.setItem('starlight-theme', t);
+      localStorage.setItem('mulling-site-style', s);
+    },
+    [style, theme],
+  );
   for (const path of pages) {
     const page = await ctx.newPage();
     const errors = [];
@@ -118,12 +163,12 @@ for (const theme of process.env.SKIP_AXE ? [] : ['light', 'dark']) {
     const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
     for (const v of violations) {
       failures++;
-      console.log(`✗ ${theme} ${path} ${v.id} (${v.impact}): ${v.help}`);
+      console.log(`✗ ${style} ${theme} ${path} ${v.id} (${v.impact}): ${v.help}`);
       for (const n of v.nodes.slice(0, 3)) console.log(`    ${n.target.join(' ')} ${n.failureSummary?.split('\n')[1] ?? ''}`);
     }
     for (const e of errors) {
       failures++;
-      console.log(`✗ ${theme} ${path} script error: ${e}`);
+      console.log(`✗ ${style} ${theme} ${path} script error: ${e}`);
     }
     await page.close();
   }
@@ -144,8 +189,10 @@ const check = (ok, what) => {
   await menu.click();
   const nav = page.locator('#starlight__sidebar');
   check(
-    (await nav.getByRole('link', { name: 'Quick start' }).isVisible()) && (await nav.locator('starlight-theme-select select').isVisible()),
-    'landing (mobile): the menu has the docs navigation and the theme switch',
+    (await nav.getByRole('link', { name: 'Quick start' }).isVisible()) &&
+      (await nav.locator('starlight-theme-select select').isVisible()) &&
+      (await nav.locator('mulling-style-select select').isVisible()),
+    'landing (mobile): the menu has the docs navigation, the style switch and the theme switch',
   );
   const pause = page.locator('[data-pause-all]').filter({ visible: true });
   check((await pause.count()) === 1, 'landing (mobile): exactly one pause control is visible, in the menu');
@@ -176,9 +223,10 @@ const check = (ok, what) => {
     check(clipped === 0, `mobile: no code block is cut off on Installation (${clipped} clipped)`);
     await p2.close();
   }
-  await page.locator('[data-stage] [data-state="error"]').click();
+  // The landing hero is drawn once per style; checks use whichever is showing.
+  await page.locator('[data-stage]:visible [data-state="error"]').click();
   check(
-    (await page.locator('[data-stage] mulling-status').first().getAttribute('state')) === 'error',
+    (await page.locator('[data-stage]:visible [data-live]').first().getAttribute('state')) === 'error',
     'landing: the state buttons change the loader',
   );
   await ctx.close();
@@ -208,8 +256,10 @@ const check = (ok, what) => {
     `gallery: clicking anywhere on a tile opens the playground with that loader (${page.url()})`,
   );
   await page.goto(`${base}/`, { waitUntil: 'load' });
-  await page.locator('.gallery .tile').filter({ hasText: 'Orbit' }).getByRole('button', { name: /Copy/ }).click();
-  check(page.url() === `${base}/`, 'gallery: the Copy button copies without following the tile’s link');
+  // Critique 2026-11-23: a tile's one action must be visible before any hover, not revealed by it.
+  const tries = page.locator('.gallery .tile .try');
+  const shown = await tries.evaluateAll((els) => els.filter((e) => Number(getComputedStyle(e).opacity) > 0.9).length);
+  check(shown === (await page.locator('.gallery .tile').count()) && shown > 0, `gallery: every tile shows “Try it” at rest (${shown})`);
   // On a docs page, with the sidebar, the paused notice must be on top and clickable.
   await page.evaluate(() => sessionStorage.setItem('mulling-site-paused', '1'));
   await page.goto(`${base}/guides/ai-states/`, { waitUntil: 'load' });
@@ -227,7 +277,7 @@ const check = (ok, what) => {
   await page.goto(`${base}/`, { waitUntil: 'load' });
   await page.waitForTimeout(2600); // longer than one autoplay step
   check(
-    (await page.locator('[data-stage] mulling-status').first().getAttribute('state')) === 'thinking',
+    (await page.locator('[data-stage]:visible [data-live]').first().getAttribute('state')) === 'thinking',
     'landing: no autoplay under reduced motion',
   );
   await ctx.close();
@@ -257,7 +307,37 @@ const check = (ok, what) => {
     seen.join() === 'dark,light,dark' && errors.length === 0,
     `theme switcher works with storage blocked (${seen.join()}${errors.length ? `; errors: ${errors.join(' | ')}` : ''})`,
   );
+  const style = page.locator('mulling-style-select select').filter({ visible: true }).first();
+  await style.selectOption('orbit');
+  check(
+    (await page.evaluate(() => document.documentElement.dataset.style)) === 'orbit' && errors.length === 0,
+    'style switcher works with storage blocked',
+  );
   await ctx.close();
+}
+{
+  // The style switcher: Moonwalk by default, Orbit when chosen, and remembered on the next page.
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await page.goto(`${base}/`, { waitUntil: 'load' });
+  const look = () =>
+    page.evaluate(() => {
+      const font = getComputedStyle(document.querySelector('.hero h1')).fontFamily;
+      return `${document.documentElement.dataset.style}:${font.split(',')[0].replaceAll('"', '')}`;
+    });
+  const before = await look();
+  await page.locator('mulling-style-select select').filter({ visible: true }).selectOption('orbit');
+  const after = await look();
+  await page.goto(`${base}/guides/ai-states/`, { waitUntil: 'load' });
+  const kept = [
+    await page.evaluate(() => document.documentElement.dataset.style),
+    await page.locator('mulling-style-select select').filter({ visible: true }).inputValue(),
+  ].join();
+  check(
+    before === 'moonwalk:Bricolage Grotesque Variable' && after === 'orbit:Unbounded Variable' && kept === 'orbit,orbit',
+    `style switcher: Moonwalk by default, switches to Orbit, remembered on the next page (${before} → ${after} → ${kept})`,
+  );
+  await page.evaluate(() => localStorage.removeItem('mulling-site-style'));
+  await page.close();
 }
 {
   const page = await browser.newPage();
@@ -303,15 +383,17 @@ const check = (ok, what) => {
     'options: every option has its own link target',
   );
   await page.goto(`${base}/`, { waitUntil: 'load' });
-  const first = page.locator('[data-state-group] [role=radio]').first();
+  const first = page.locator('[data-state-group]:visible [role=radio]').first();
   await first.focus();
   await page.keyboard.press('ArrowRight');
   const focused = await page.evaluate(() =>
-    [document.activeElement?.textContent, document.activeElement?.getAttribute('aria-checked')].join(),
+    [document.activeElement?.getAttribute('data-state'), document.activeElement?.getAttribute('aria-checked')].join(),
   );
-  const tabStops = await page.$$eval('[data-state-group] [role=radio]', (bs) => bs.filter((b) => b.tabIndex === 0).length);
+  const tabStops = await page.$$eval('[data-state-group]:visible [role=radio]', (bs) => bs.filter((b) => b.tabIndex === 0).length);
   check(
-    focused === 'Searching,true' && tabStops === 1 && (await page.getAttribute('[data-stage] mulling-status', 'state')) === 'searching',
+    focused === 'searching,true' &&
+      tabStops === 1 &&
+      (await page.locator('[data-stage]:visible [data-live]').first().getAttribute('state')) === 'searching',
     `landing: the state buttons are one tab stop and arrow keys choose (${focused}, ${tabStops} tab stop)`,
   );
   // UX audit M2: the quick start shows the whole flow live.
@@ -333,7 +415,7 @@ const check = (ok, what) => {
   await page.close();
 }
 {
-  // The beginner path: what a user copies from the landing page, Installation and the quick start's HTML tab
+  // The beginner path: what a user copies from the landing page and Installation
   // must work when pasted into a blank HTML file. The CDN is stood in for by the library's own build, served
   // the way jsDelivr serves it (by extension, with nosniff), so a file browsers won't run fails here too.
   const umd = new URL('../../dist/', import.meta.url).pathname;
@@ -353,12 +435,26 @@ const check = (ok, what) => {
   });
   const page = await ctx.newPage();
   const copied = {};
+  let streamingHtml;
   await page.goto(`${base}/`, { waitUntil: 'load' });
-  copied['landing Copy button'] = await page.getAttribute('.hero [data-copy]', 'data-copy');
-  for (const [name, path] of [
-    ['Installation', '/start/installation/'],
-    ['quick start HTML tab', '/start/quick-start/'],
-  ]) {
+  // The landing page's no-build snippet sits in the "For developers" HTML tab.
+  const landing = (
+    await page.$$eval('.handoff .expressive-code button[data-code]', (bs) => bs.map((b) => b.dataset.code.replace(/\u007f/g, '\n')))
+  ).filter((c) => c.includes('<script src='));
+  // The short sample shown first, and the whole page behind "Show the whole page": both must work pasted alone.
+  copied['landing short sample'] = landing.find((c) => !c.includes('setTimeout'));
+  // The hero's "Copy the script tag" button.
+  copied['landing hero Copy button'] = await page.getAttribute('.hero [data-copy]', 'data-copy');
+  // Stream a response: its HTML example must stay silent until someone asks (critique 2026-11-23: a hidden,
+  // state-less loader used to say "Loading" on page load).
+  await page.goto(`${base}/guides/streaming/`, { waitUntil: 'load' });
+  streamingHtml = (
+    await page.$$eval('.expressive-code button[data-code]', (bs) => bs.map((b) => b.dataset.code.replace(/\u007f/g, '\n')))
+  ).find((c) => c.includes('<form id="ask">') && c.includes('<script src='));
+  await page.goto(`${base}/`, { waitUntil: 'load' });
+  copied['landing whole page'] = landing.find((c) => c.includes('setTimeout'));
+  // Installation owns setup; the quick start starts from an installed Mulling, so only Installation's snippet is pasted.
+  for (const [name, path] of [['Installation', '/start/installation/']]) {
     await page.goto(base + path, { waitUntil: 'load' });
     const code = await page.$$eval('.expressive-code button[data-code]', (bs) => bs.map((b) => b.dataset.code.replace(/\u007f/g, '\n')));
     copied[name] = code.find((c) => c.includes('<script src='));
@@ -373,8 +469,64 @@ const check = (ok, what) => {
         () => true,
         () => false,
       );
-    check(works, `beginner path: the ${name} snippet works pasted into a blank HTML page`);
+    // Defined is not enough: half a second in, a working state must be showing (critique 2026-11-23: a snippet
+    // that set every state in one tick showed only a still check mark).
+    const showing = works
+      ? await runner.evaluate(
+          () =>
+            new Promise((resolve) =>
+              setTimeout(() => {
+                const s = document.querySelector('mulling-status')?.getAttribute('state');
+                // A snippet that shows words next to the loader must show them, not an empty span.
+                const words = document.getElementById('words');
+                resolve((!s || ['thinking', 'searching', 'writing'].includes(s)) && (!words || words.textContent.trim() !== ''));
+              }, 500),
+            ),
+        )
+      : false;
+    check(works && showing, `beginner path: the ${name} snippet works pasted into a blank HTML page, and shows a working state`);
     await runner.close();
+  }
+  {
+    const runner = await ctx.newPage();
+    await runner.route('https://blank.example/', (r) =>
+      r.fulfill({ contentType: 'text/html', body: `<!doctype html>${streamingHtml ?? ''}` }),
+    );
+    await runner.goto('https://blank.example/', { waitUntil: 'load' });
+    const defined = await runner
+      .waitForFunction(() => document.querySelector('mulling-status')?.shadowRoot?.childElementCount, null, { timeout: 3000 })
+      .then(
+        () => true,
+        () => false,
+      );
+    await runner.waitForTimeout(700); // longer than the announcer's 250ms gathering
+    const heard = await runner.$$eval('[data-mulling-announcer]', (rs) =>
+      rs
+        .map((r) => r.textContent)
+        .join('')
+        .trim(),
+    );
+    check(
+      streamingHtml && defined && heard === '',
+      `streaming: the HTML example stays silent on page load, until someone asks${heard ? ` (heard "${heard}")` : ''}`,
+    );
+    await runner.close();
+  }
+  {
+    // Is Mulling right for you? (start/introduction): its stepping demo is silent (decorative), so nothing is announced on load or while it steps.
+    await page.goto(`${base}/start/introduction/`, { waitUntil: 'load' });
+    await page.waitForTimeout(2600); // past the first automatic step
+    const heard = await page.$$eval('[data-mulling-announcer]', (rs) =>
+      rs
+        .map((r) => r.textContent)
+        .join('')
+        .trim(),
+    );
+    const stepped = await page.$eval('[data-stepper] mulling-status', (el) => el.getAttribute('state'));
+    check(
+      heard === '' && stepped === 'searching',
+      `introduction: the demo steps on its own and says nothing (${stepped}${heard ? `, heard "${heard}"` : ''})`,
+    );
   }
   await ctx.close();
 }
@@ -385,7 +537,7 @@ console.log(
     ? `\n${failures} problem(s)`
     : process.env.SKIP_AXE
       ? '✓ behavior checks pass (axe skipped)'
-      : `✓ ${pages.length} pages × 2 themes: no WCAG 2.1 AA violations, no script errors`,
+      : `✓ ${pages.length} pages × 2 styles × 2 themes: no WCAG 2.1 AA violations, no script errors`,
 );
 stopServer();
 process.exit(failures ? 1 : 0);

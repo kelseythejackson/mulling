@@ -1,18 +1,9 @@
 ---
 // One section per built-in loader, from the library's own definitions. The sections are unnamed, so they
-// aren't eight extra landmarks; each one's h3 already gives the page its structure.
+// aren't twelve extra landmarks; each one's h3 already gives the page its structure.
 import { allLoaders, defaultStateLoaders } from 'mulling';
+import { goodFor } from '../data/loader-uses';
 import Loader from './Loader.astro';
-const goodFor: Record<string, string> = {
-  breath: 'Long, calm waits',
-  orbit: 'Active work',
-  tide: 'Streaming output',
-  blink: 'Friendly, personal products',
-  coil: 'Drafting, composing',
-  murmur: 'Searching, gathering',
-  scribble: 'Writing',
-  pond: 'Listening, waiting for input',
-};
 const defaultFor = (type: string) =>
   Object.entries(defaultStateLoaders)
     .filter(([, t]) => t === type)

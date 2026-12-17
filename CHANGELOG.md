@@ -2,6 +2,28 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## 1.1.0 — unreleased
+
+**Four new loaders**, so thinking, searching and the other moods each have three to choose from. The defaults don't change: thinking still shows Breath, searching Murmur and writing Tide, so nothing looks different after upgrading.
+
+### Added
+
+- **Ember** (`ember`, CSS), for thinking: a small dot with a soft glow that swells and settles. The quietest of the twelve. Its calm version hides the glow and fades the dot
+- **Skim** (`skim`, CSS), for searching: three lines like a list of results, with a highlight passing along each in turn. Its calm version is three plain lines, so it never looks like part-filled progress bars
+- **Sweep** (`sweep`, canvas), for searching: a radar line turning around a ring, lighting up points as it passes
+- **Hum** (`hum`, canvas), for an AI speaking aloud: one wave line rising and falling like a voice. It pairs with Pond, for listening
+- All four follow the text color, keep their shape at 16px, have a calm version for reduced motion, and switch to system colors in forced-colors modes. Each can be imported on its own from `mulling/loaders`
+
+### Fixed
+
+- **`<mulling-status hidden>` is hidden.** The element's own display style overrode the browser's `hidden` rule, so it showed anyway. It now hides, as any element with `hidden` does
+- **A hidden loader stays quiet.** A loader that people can't see (`hidden`, `display: none`, a closed `<details>`, on it or any parent) no longer speaks through the announcer, so a hidden `<mulling-status>` waiting for the first question doesn't say "Loading" when the page opens. It speaks its words when it's shown: right away when its own `hidden` attribute is removed, otherwise at its next change. Visible loaders behave exactly as before, including a loader with no `state`, which still says "Loading"
+
+### Changed
+
+- Everything (`mulling`) is now 10.7 kB compressed, up from 9.6 kB, and its size budget is 10.75 kB. The two fixes above add about 60 bytes to core; the budget for core with the three state loaders is now 7.85 kB. The new loaders themselves add nothing to core, the state loaders or the React and Vue components: they're left out unless you import them
+- `allLoaders` lists the twelve loaders CSS first, then canvas, each roughly by state
+
 ## 1.0.0 — 2026-11-17
 
 **Renamed to Mulling.** The package is now `mulling`, the element `<mulling-status>` and the React and Vue component `Mulling`. `<thinking-loader>`, `ThinkingLoader` and the old type names still work until 2.0, with a one-time warning. See MIGRATING.md.

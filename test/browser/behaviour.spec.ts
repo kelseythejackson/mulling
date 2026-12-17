@@ -43,7 +43,7 @@ test.describe('canvas loaders', () => {
     const inked = await page.evaluate(() => {
       const TL = (window as any).TL;
       const out: Record<string, number> = {};
-      for (const type of ['coil', 'murmur', 'scribble', 'pond']) {
+      for (const type of ['coil', 'murmur', 'scribble', 'pond', 'sweep', 'hum']) {
         const el = document.createElement('div');
         document.getElementById('scratch')!.appendChild(el);
         TL.mount(el, { type, size: 64, time: 1, color: '#000' });
@@ -273,5 +273,29 @@ test.describe('web component', () => {
     expect(backgrounds[0]).not.toBe('rgba(0, 0, 0, 0)');
     expect(backgrounds[1]).toBe(backgrounds[0]);
     expect(backgrounds[2]).toBe(true);
+  });
+});
+
+test.describe('hidden loaders', () => {
+  // :host { display } overrides the browser's [hidden] rule, so the element needs its own. Without it,
+  // <mulling-status hidden> showed, and said "Loading" on page load.
+  test('<mulling-status hidden> is not shown, stays quiet, and speaks once shown', async ({ page }) => {
+    await open(page);
+    const r = await page.evaluate(async () => {
+      const heard = () => [...document.querySelectorAll('[data-mulling-announcer]')].map((x) => x.textContent).join('');
+      const el = document.createElement('mulling-status');
+      el.hidden = true;
+      el.setAttribute('label-thinking', 'Thinking about your question');
+      document.body.append(el);
+      await new Promise((done) => setTimeout(done, 400));
+      const before = { width: el.getBoundingClientRect().width, heard: heard() };
+      el.hidden = false;
+      el.setAttribute('state', 'thinking');
+      await new Promise((done) => setTimeout(done, 400));
+      return { before, after: { width: el.getBoundingClientRect().width, heard: heard() } };
+    });
+    expect(r.before).toEqual({ width: 0, heard: '' });
+    expect(r.after.width).toBeGreaterThan(0);
+    expect(r.after.heard).toContain('Thinking about your question');
   });
 });

@@ -1,0 +1,135 @@
+---
+// One loader stepping through the AI states, for "Is Mulling right for you?": it shows the cross-fade the page
+// describes, with what's on screen and what a screen reader hears side by side, as the home page's stage does,
+// in the same words. The demo itself is silent (decorative loaders), so it never talks over someone reading.
+// The controls come first, so after picking a state, the change is what a screen reader meets next.
+import Loader from './Loader.astro';
+const SIZE = 56;
+const states = [
+  { id: 'thinking', label: 'Thinking', words: 'Thinking about your question' },
+  { id: 'searching', label: 'Searching', words: 'Searching 3 sources' },
+  { id: 'writing', label: 'Writing', words: 'Writing the answer' },
+  { id: 'done', label: 'Done', words: 'Answer ready' },
+  { id: 'error', label: 'Error', words: 'Couldn’t reach the sources. Try again' },
+];
+---
+<div class="not-content stepper site-card" data-stepper role="group" aria-label="Demo: one loader stepping through the states">
+  <div class="bar">
+    <div class="site-seg" role="radiogroup" aria-label="AI state" data-group>
+      {states.map((s, i) => <button type="button" role="radio" data-state={s.id} data-words={s.words} aria-checked={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{s.label}</button>)}
+    </div>
+    <p class="note" data-note>Steps through on its own. Pick a state to stop on it.</p>
+  </div>
+  <div class="row">
+    <span class="art"><Loader state="thinking" size={SIZE} /></span>
+    <dl class="outputs">
+      <div class="out">
+        <dt>On screen</dt>
+        <dd class="seen"><Loader state="thinking" size={16} /><span data-seen>{states[0].words}</span></dd>
+      </div>
+      <div class="out">
+        <dt>Screen reader<span class="sr-only"> (in your app; this demo stays silent)</span></dt>
+        <dd class="heard"><span>“<span data-heard>{states[0].words}</span>”</span> <span class="how" data-how>waits its turn</span></dd>
+      </div>
+    </dl>
+  </div>
+  <p class="caption">One loader for each working state, and a mark for each ending. Twelve loaders in all are on <a href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/guides/loaders/`}>Loaders and playground</a>.</p>
+</div>
+
+<style>
+  .stepper { margin-block: var(--site-space-24); overflow: hidden; }
+  .bar { display: flex; flex-direction: column; align-items: flex-start; gap: var(--site-space-8); padding: var(--site-space-12) var(--site-space-20); border-bottom: 1px solid var(--sl-color-hairline); background: var(--sl-color-gray-6); }
+  /* 32px overall, on the control scale. */
+  .site-seg button { box-sizing: border-box; display: inline-flex; align-items: center; height: calc(var(--site-control-md) - 6px); }
+  .note { margin: 0; font-size: var(--sl-text-xs); color: var(--sl-color-gray-3); }
+  .row { display: flex; align-items: center; gap: var(--site-space-24); padding: var(--site-space-20); }
+  .art { flex: none; display: grid; place-items: center; width: 5rem; height: 5rem; color: var(--sl-color-accent); }
+  .outputs { flex: 1; display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: var(--site-space-16); row-gap: var(--site-space-6); margin: 0; font-size: var(--sl-text-sm); line-height: 1.5; }
+  .out { display: contents; }
+  dt { color: var(--sl-color-gray-3); }
+  dd { margin: 0; color: var(--sl-color-white); }
+  /* The real in-app pattern: a small loader beside its words. */
+  .seen { display: flex; align-items: center; gap: var(--site-space-8); }
+  .seen :global(mulling-status) { color: var(--sl-color-accent); flex: none; }
+  /* Room for the longest message: the words, then how they're spoken. The card never changes height. */
+  .heard { min-height: 3em; }
+  .how { display: block; color: var(--sl-color-gray-3); }
+  .caption { margin: 0; padding: var(--site-space-12) var(--site-space-20); border-top: 1px solid var(--sl-color-hairline); font-size: var(--sl-text-xs); color: var(--sl-color-gray-3); }
+  .caption a { color: var(--sl-color-accent-high); text-underline-offset: 3px; }
+  @media (max-width: 30rem) {
+    .row { align-items: flex-start; gap: var(--site-space-16); padding: var(--site-space-16); }
+    .art { width: 3.5rem; height: 3.5rem; }
+    .outputs { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
+    dt { font-size: var(--sl-text-2xs); }
+    /* Two lines reserved here too: the error's words wrap on a narrow card. */
+    .seen { align-items: flex-start; min-height: 3em; margin-bottom: var(--site-space-8); }
+    .seen :global(mulling-status) { margin-top: 3px; }
+    /* On a narrow card the error's words take two lines, plus one for how they're spoken. */
+    .heard { min-height: 4.5em; }
+    .site-seg { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); width: 100%; box-sizing: border-box; }
+    .site-seg button { justify-content: center; height: var(--site-control-lg); padding: 0 var(--site-space-4); font-size: var(--sl-text-2xs); }
+  }
+</style>
+
+<script>
+  import { PAUSE_EVENT } from '../scripts/loaders.ts';
+  import { radioGroup } from '../scripts/radio.ts';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-stepper]')) {
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-state]')];
+    const loaders = root.querySelectorAll('mulling-status');
+    const seen = root.querySelector('[data-seen]')!;
+    const heard = root.querySelector('[data-heard]')!;
+    const how = root.querySelector('[data-how]')!;
+    const note = root.querySelector('[data-note]')!;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const paused = () => document.documentElement.hasAttribute('data-loaders-paused');
+    let picked = false;
+
+    const show = (b: HTMLButtonElement) => {
+      group.check(b);
+      for (const l of loaders) l.setAttribute('state', b.dataset.state!);
+      seen.textContent = b.dataset.words!;
+      heard.textContent = b.dataset.words!;
+      // Polite waits until the screen reader finishes speaking; assertive interrupts it (errors only).
+      how.textContent = b.dataset.state === 'error' ? 'interrupts, because it’s an error' : 'waits its turn';
+    };
+    // One note at a time, saying what the demo is doing and why.
+    const sayNote = () => {
+      note.textContent = reduced.matches
+        ? 'Showing the calm version, because your system asks for reduced motion. Pick a state to see it.'
+        : paused()
+          ? 'Motion is paused. “Resume motion” in the header starts it again.'
+          : picked
+            ? 'Pick any state to see it.'
+            : 'Steps through on its own. Pick a state to stop on it.';
+    };
+
+    // thinking → searching → writing → done, a rest, then round again. Error only when picked. Never under
+    // reduced motion or while motion is paused; picking a state stops it.
+    const SEQUENCE = [0, 1, 2, 3];
+    let pos = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const running = () => !picked && !reduced.matches && !paused();
+    const step = () => {
+      if (!running()) return;
+      pos = (pos + 1) % SEQUENCE.length;
+      show(buttons[SEQUENCE[pos]]);
+      timer = setTimeout(step, SEQUENCE[pos] === 3 ? 4000 : 2200);
+    };
+    const start = () => {
+      clearTimeout(timer);
+      sayNote();
+      if (running()) timer = setTimeout(step, 2200);
+    };
+    const group = radioGroup(root.querySelector<HTMLElement>('[data-group]')!, (b) => {
+      picked = true;
+      clearTimeout(timer);
+      sayNote();
+      show(b);
+    });
+    document.addEventListener(PAUSE_EVENT, start);
+    reduced.addEventListener('change', start);
+    start();
+  }
+</script>

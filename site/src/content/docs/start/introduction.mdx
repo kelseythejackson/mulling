@@ -1,28 +1,34 @@
 ---
-title: Introduction
-description: What Mulling is, when it fits, and when something else will serve you better.
+title: Is Mulling right for you?
+description: Whether Mulling fits what you're building, what it looks like working, and where to start.
 ---
 
-import StateRow from '../../../components/StateRow.astro';
+import IntroStepper from '../../../components/IntroStepper.astro';
+import sizes from '../../../data/sizes.json';
 
-Mulling is a set of small “working on it” animations for AI interfaces. Tell it what the AI is doing (thinking, searching, writing, done or error) and it cross-fades to match.
+Mulling fits if your AI takes a few seconds to answer and your app knows what stage it's at. It shows that stage on screen, and screen readers hear it.
 
-<StateRow />
+Set its state to what the AI is doing, and it cross-fades to match: the old loader fades out as the new one fades in.
 
-## When Mulling fits
+<IntroStepper />
 
-- **An AI response that takes a few seconds and has stages.** People see the AI thinking, then searching, then writing, instead of one spinner.
-- **Interfaces that must be accessible.** Screen readers hear each change once, the calm version respects reduced motion, and loaders stay visible in high-contrast modes.
-- **Any stack.** React, Vue, a web component for everything else (Svelte, Angular, plain HTML), or one script tag. No dependencies.
+## It fits when
 
-## When something else will serve you better
+- Your AI's answer takes a few seconds and moves through stages, such as searching and then writing.
+- Your app can tell which stage it's at: your API sends an event when a tool starts, and you see when the first text arrives. [Stream a response](../../guides/streaming/) shows how.
+- It has to work for everyone without extra work. Screen readers hear each change once, in your words, and people who turn on reduced motion see a calm version that doesn't move. [Accessibility](../../accessibility/) has the rest, including forced colors.
+- You build with React, Vue, plain HTML or anything else. There's a [web component](../../frameworks/web-component/), a custom HTML tag that works in any framework, and [one script tag](../installation/) for pages with no build step.
 
-- **You know how far along the work is.** If you can show a percentage, use a progress bar, such as the `<progress>` element.
-- **The wait is under about a second.** A loader that appears and vanishes at once is more distracting than none.
-- **You're loading a page or layout, not waiting on an AI.** A skeleton that previews the content's shape tells people more.
+## Use something else when
+
+- You know how far along the work is. If you can show a percentage, use a progress bar, such as the `<progress>` element.
+- The wait is under about a second. A loader that appears and vanishes at once is more distracting than none.
+- You're loading a page or layout, not waiting on an AI. A skeleton, gray shapes that preview the content's layout, tells people more.
+
+<p class="fact-line">{sizes.everything} download · No dependencies · MIT license · <a href="../../reference/stability/">Stable API</a> · Current Chrome, Edge, Firefox and Safari</p>
 
 ## Where to go next
 
-- [Install it](../installation/), then follow the [quick start](../quick-start/).
-- Not sure which loader to use? See [Choosing a loader](../../guides/choosing/), then try them in the [Loaders and playground](../../guides/loaders/) page.
-- Using React or Vue? Go straight to [React](../../frameworks/react/) or [Vue](../../frameworks/vue/).
+- **Designing:** [Choosing a loader](../../guides/choosing/), then [Loaders and playground](../../guides/loaders/) to try size, color and words.
+- **Building:** [Installation](../installation/) (a script tag or npm), then [Quick start](../quick-start/), then [Stream a response](../../guides/streaming/).
+- **Checking accessibility first?** [Accessibility](../../accessibility/) covers what screen readers hear, motion and forced colors.

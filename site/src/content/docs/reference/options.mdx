@@ -9,7 +9,7 @@ Every row can be linked to: for example [`#size`](#size). Defaults in code are r
 
 | Option | Attribute | Default | Accepted values and what it does |
 | --- | --- | --- | --- |
-| <code id="type">type</code> | `type` | `'breath'` | A loader name: `breath`, `orbit`, `tide`, `blink`, `coil`, `murmur`, `scribble`, `pond`, or one you [registered](../../guides/custom-loaders/). Shown when no `state` is set |
+| <code id="type">type</code> | `type` | `'breath'` | A loader name: `breath`, `orbit`, `ember`, `skim`, `tide`, `blink`, `murmur`, `sweep`, `coil`, `scribble`, `pond`, `hum`, or one you [registered](../../guides/custom-loaders/). Shown when no `state` is set |
 | <code id="state">state</code> | `state` | unset | `thinking`, `searching`, `writing`, `done` or `error`. Overrides `type` |
 | <code id="states">states</code> | `loader-thinking`, `loader-searching`, `loader-writing` | `{ thinking: 'breath', searching: 'murmur', writing: 'tide' }` | A loader name for any working state. Merges key by key |
 | <code id="labels">labels</code> | `label-thinking`, `label-searching`, `label-writing`, `label-done`, `label-error` | `'Thinking'`, `'Searching'`, `'Writing'`, `'Done'`, `'Something went wrong'` | What screen readers hear in each state. Merges key by key |
@@ -18,7 +18,7 @@ Every row can be linked to: for example [`#size`](#size). Defaults in code are r
 | <code id="color">color</code> | `color` | `'currentColor'` | Any CSS color, including `var(--brand)`, `oklch()` and `color-mix()` |
 | <code id="speed">speed</code> | `speed` | `1` | A speed multiplier above 0: `0.5` is half speed, `2` is double |
 | <code id="label">label</code> | `label` | `'Loading'` | What screen readers hear when no `state` is set |
-| <code id="decorative">label: null</code> | `decorative` | unset | Hides the loader from screen readers when visible text already explains it |
+| <code id="decorative">label: null</code> | `decorative` | unset | Hides the loader from screen readers, for when your app already announces progress its own way |
 | <code id="reduced-motion">reducedMotion</code> | `reduced-motion` | `'auto'` | `'auto'` follows the system setting; `true` always shows the calm version; `false` always animates |
 | <code id="paused">paused</code> | `paused` | `false` | `true` stops the animation where it is |
 | <code id="max-fps">maxFps</code> | `max-fps` | `30` at 32px and smaller; unset above | Frame-rate cap for canvas loaders: a number above 0. `Infinity` (attribute `none`) removes it |

@@ -26,6 +26,7 @@ In Windows High Contrast and other forced-colors modes, where the system replace
 ## What your app should do
 
 - Use labels that describe the work (“Searching 14 sources”, “Answer ready”), not just “Loading”.
-- If a visible status line sits next to the loader, mark the loader decorative (`label: null`, or the `decorative` attribute) so it isn't announced twice.
+- Show the same words on screen, next to the loader, so everyone gets them. Hide that copy from screen readers with `aria-hidden="true"`: the loader already says it, and they'd hear it twice.
+- If your app already announces progress its own way, mark the loader decorative instead (`label: null`, or the `decorative` attribute), so it stays silent.
 - Set `aria-busy="true"` on the area being updated while the AI works, and remove it when the answer arrives.
 - Don't turn off `reducedMotion: 'auto'` unless you offer your own motion setting.

@@ -1,0 +1,209 @@
+---
+// The landing page's close: what each half of the audience does next, ending on the way in.
+// Replaces the four feature cards, which repeated the hero and used terms the page never explained.
+import { Code, TabItem, Tabs } from '@astrojs/starlight/components';
+import Loader from './Loader.astro';
+import sizes from '../data/sizes.json';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+// The HTML tab is complete: pasted into a blank page, it works with no build step (site/scripts/check-site.mjs
+// checks exactly that). The other two show the prop most apps actually set.
+// Short samples come first: the least code that keeps the promise (a state, with its own words). The full
+// versions sit behind a disclosure. site/scripts/check-site.mjs pastes both into a blank page.
+const htmlShort = `<script src="https://cdn.jsdelivr.net/npm/mulling@1/dist/mulling.umd.js"></script>
+<script>Mulling.defineElement();</script>
+
+<mulling-status id="status" state="thinking"
+  label-thinking="Thinking about your question"
+  label-searching="Searching 3 sources"></mulling-status>
+
+<script>
+  // When your stream's first tool call starts:
+  document.getElementById("status").setAttribute("state", "searching");
+</script>`;
+const reactShort = `import { Mulling } from "mulling/react";
+
+// status comes from your stream: "thinking", "searching" and so on.
+<Mulling state={status} labels={{ searching: "Searching 3 sources" }} />`;
+const vueShort = `import { Mulling } from "mulling/vue";
+
+<!-- status comes from your stream: "thinking", "searching" and so on. -->
+<Mulling :state="status" :labels="{ searching: 'Searching 3 sources' }" />`;
+const html = `<script src="https://cdn.jsdelivr.net/npm/mulling@1/dist/mulling.umd.js"></script>
+<script>Mulling.defineElement();</script>
+
+<p>
+  <mulling-status id="status" state="thinking"
+    label-thinking="Thinking about your question"
+    label-searching="Searching 3 sources"
+    label-writing="Writing the answer"
+    label-done="Answer ready"
+    label-error="Couldn't reach the sources. Try again">
+  </mulling-status>
+  <!-- The same words for sighted users. The loader already says them to screen readers. -->
+  <span id="words" aria-hidden="true">Thinking about your question</span>
+</p>
+
+<script>
+  const status = document.getElementById("status");
+  const words = document.getElementById("words");
+  const show = (state) => {
+    status.setAttribute("state", state);
+    words.textContent = status.getAttribute("label-" + state);
+  };
+  // Timers stand in for your stream's events.
+  setTimeout(() => show("searching"), 1500); // a tool call
+  setTimeout(() => show("writing"), 3000); // first words
+  setTimeout(() => show("done"), 4500); // stream ended
+  // If something fails, show("error"): screen readers
+  // hear it straight away, interrupting.
+</script>`;
+const words = `const words = {
+  thinking: "Thinking about your question",
+  searching: "Searching 3 sources",
+  writing: "Writing the answer",
+  done: "Answer ready",
+  error: "Couldn't reach the sources. Try again",
+};`;
+const react = `import { Mulling } from "mulling/react";
+
+${words}
+
+// status: "thinking", "searching", "writing", then "done" or "error"
+export function Answer({ status }) {
+  return (
+    <p>
+      <Mulling state={status} labels={words} />
+      {/* Same words for sighted users; the loader says them aloud. */}
+      <span aria-hidden="true">{words[status]}</span>
+    </p>
+  );
+}`;
+const vue = `<script setup>
+import { Mulling } from "mulling/vue";
+// status: "thinking", "searching", "writing", then "done" or "error"
+defineProps(["status"]);
+${words}
+</script>
+
+<template>
+  <p>
+    <Mulling :state="status" :labels="words" />
+    <!-- Same words for sighted users; the loader says them aloud. -->
+    <span aria-hidden="true">{{ words[status] }}</span>
+  </p>
+</template>`;
+const install = 'npm install mulling';
+const repo = 'https://github.com/kelseythejackson/mulling';
+---
+<div class="not-content handoff">
+  <section aria-labelledby="for-designers">
+    <h3 id="for-designers">For designers</h3>
+    <p class="lead">Pick the loader, size, color and words. Each state already has a loader that fits.</p>
+    <!-- Live specimens: the loaders take the text color around them, at the size of the text. -->
+    <ul class="specimen" role="list">
+      <li class="ink"><Loader state="searching" /><span>Searching 14 sources</span></li>
+      <li class="muted"><Loader state="writing" /><span>Writing the answer</span></li>
+      <li class="ink"><Loader state="done" /><span>Answer ready</span></li>
+      <li class="sizes muted"><span class="row"><Loader state="thinking" size={16} /><Loader state="thinking" size={20} /><Loader state="thinking" size={24} /></span><span>16, 20 and 24px, the sizes that sit next to text</span></li>
+    </ul>
+    <p class="note">In the text color around them, at 20px unless you set a size. Done and error take the text color too, unless you set <code>--mulling-done</code> and <code>--mulling-error</code>; this site uses green and red.</p>
+    <p class="lead">When it looks right, the playground writes the code for it, ready to paste into a spec or a ticket. The option names match the docs exactly.</p>
+    <p class="links"><a href={`${base}/guides/choosing/`}>Choosing a loader</a> · <a href={`${base}/guides/loaders/#playground`}>Loaders and playground</a></p>
+  </section>
+
+  <section aria-labelledby="for-developers">
+    <h3 id="for-developers">For developers</h3>
+    <p class="lead">Set <code>state</code> as the response streams in, and give each state its own words for screen readers to hear. The HTML version works in any page, with nothing to install.</p>
+    <Tabs syncKey="framework">
+      <TabItem label="HTML">
+        <Code code={htmlShort} lang="html" />
+        <details class="more"><summary>Show the whole page</summary><Code code={html} lang="html" /></details>
+      </TabItem>
+      <TabItem label="React">
+        <Code code={reactShort} lang="jsx" />
+        <details class="more"><summary>Show the whole component</summary><Code code={react} lang="jsx" /></details>
+      </TabItem>
+      <TabItem label="Vue">
+        <Code code={vueShort} lang="vue" />
+        <details class="more"><summary>Show the whole component</summary><Code code={vue} lang="vue" /></details>
+      </TabItem>
+    </Tabs>
+    <p class="note">The script tag, <code>mulling/react</code> and <code>mulling/vue</code> include all twelve loaders, a {sizes.everything} download. To ship less, import from <code>mulling/react/core</code> or <code>mulling/vue/core</code> and add only the loaders you use: {sizes.reactCore} with one, and the rest stay out of your app. <a href={`${base}/guides/bundle-size/`}>Bundle size</a></p>
+    <p class="links"><a href={`${base}/guides/streaming/`}>Stream a response</a> · <a href={`${base}/accessibility/`}>Accessibility</a></p>
+  </section>
+</div>
+
+<!-- The close: the one command, and the facts a careful reader checks before adopting a library. -->
+<div class="not-content close">
+  <div class="install">
+    <code id="close-install">{install}</code>
+    <button type="button" class="copy-btn" data-copy={install} aria-describedby="close-install">Copy</button>
+  </div>
+  <ul class="facts" role="list">
+    <li>MIT license</li>
+    <li>Meets WCAG 2.1 AA, tested in light and dark</li>
+    <li><a href={`${base}/start/introduction/`}>Is Mulling right for you?</a></li>
+    <li><a href={`${base}/start/quick-start/`}>Quick start</a></li>
+    <li><a href={repo}>Source on GitHub</a></li>
+  </ul>
+</div>
+
+<script>
+  import { copyText } from '../scripts/copy.ts';
+  for (const b of document.querySelectorAll<HTMLButtonElement>('.close [data-copy]')) b.addEventListener('click', () => copyText(b, b.dataset.copy ?? ''));
+</script>
+
+<style>
+  /* The developer column is wider: code lines need the room more than the designer column's prose does. */
+  .handoff { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--site-space-64); margin-top: var(--site-space-24); }
+  section { display: flex; flex-direction: column; gap: var(--site-space-12); min-width: 0; }
+  h3 { margin: 0; font-size: var(--sl-text-h3); font-weight: 600; letter-spacing: -0.025em; color: var(--sl-color-white); }
+  .lead { margin: 0; color: var(--sl-color-gray-2); max-width: 32rem; text-wrap: pretty; }
+  .lead code { font-family: var(--__sl-font-mono); font-size: 0.86em; padding: 0.05em 0.35em; border: 1px solid var(--sl-color-hairline); border-radius: var(--site-radius-code); background: var(--sl-color-bg-inline-code); }
+  .specimen { list-style: none; margin: var(--site-space-4) 0 0; padding: var(--site-space-16); display: flex; flex-direction: column; gap: var(--site-space-12); border: 1px solid var(--sl-color-hairline); border-radius: var(--site-radius); }
+  .specimen li { display: flex; align-items: center; gap: var(--site-space-8); font-size: var(--sl-text-sm); margin: 0; }
+  /* Undo the docs' accent on demos: here the point is that a loader follows the text color. */
+  .specimen :global(mulling-status) { color: inherit; }
+  .sizes { padding-top: var(--site-space-12); border-top: 1px solid var(--sl-color-hairline); }
+  .sizes .row { display: inline-flex; align-items: center; gap: var(--site-space-8); color: var(--sl-color-white); }
+  .ink { color: var(--sl-color-white); }
+  .muted { color: var(--sl-color-gray-3); }
+  .handoff :global(starlight-tabs) { margin-top: var(--site-space-4); }
+  .handoff :global(.expressive-code) { margin: var(--site-space-4) 0 0; }
+  /* Two columns leave the code narrow at laptop widths: wrap long lines rather than scroll sideways. */
+  /* anywhere, not break-word: it lets the box size itself to the column, and only splits a word that can't fit
+     (in practice, the CDN URL). The sample's lines are kept short so nothing else breaks. */
+  .handoff :global(.expressive-code .ec-line .code) { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .note { margin: 0; font-size: var(--sl-text-xs); color: var(--sl-color-gray-3); text-wrap: pretty; }
+  .note a { color: var(--sl-color-accent-high); text-underline-offset: 3px; }
+  /* The full samples, one click away: a plain disclosure with a 32px target and the site's focus ring. */
+  .more { margin-top: var(--site-space-8); }
+  .more summary { display: inline-flex; align-items: center; min-height: var(--site-control-md); cursor: pointer; font-size: var(--sl-text-sm); color: var(--sl-color-accent-high); text-decoration: underline; text-underline-offset: 3px; }
+  .more summary:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: 2px; }
+  .more[open] summary { margin-bottom: var(--site-space-4); }
+  .note code { font-family: var(--__sl-font-mono); font-size: 0.92em; color: var(--sl-color-white); }
+  .links { margin: 0; font-size: var(--sl-text-sm); color: var(--sl-color-gray-3); }
+  .links a { color: var(--sl-color-accent-high); text-underline-offset: 3px; }
+
+  .close { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--site-space-16) var(--site-space-32); margin: var(--site-space-64) 0 var(--site-space-40); padding-top: var(--site-space-32); border-top: 1px solid var(--sl-color-hairline); }
+  .install { display: flex; align-items: center; gap: var(--site-space-12); box-sizing: border-box; height: var(--site-control-lg); padding: 0 var(--site-space-4) 0 var(--site-space-16); border: 1px solid var(--sl-color-hairline); border-radius: var(--site-radius-md); background: var(--site-code-bg); }
+  /* border: 0 undoes the docs' inline-code chip, which would draw a box inside this box. */
+  .close .install code { font-family: var(--__sl-font-mono); font-size: var(--sl-text-xs); color: var(--sl-color-white); background: none; border: 0; padding: 0; white-space: nowrap; }
+  .copy-btn { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; height: var(--site-control-md); padding: 0 var(--site-space-12); font-size: var(--sl-text-xs); font-weight: 500; color: var(--sl-color-white); border: 1px solid var(--site-control-border); border-radius: var(--site-radius-sm); transition: border-color .15s ease; }
+  .copy-btn:hover { border-color: var(--sl-color-gray-3); }
+  .copy-btn:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: 2px; }
+  .facts { display: flex; flex-wrap: wrap; gap: var(--site-space-8) var(--site-space-16); list-style: none; margin: 0; padding: 0; font-size: var(--sl-text-xs); color: var(--sl-color-gray-3); }
+  .facts li { margin: 0; }
+  .facts li + li::before { content: '·'; margin-inline-end: var(--site-space-16); color: var(--sl-color-gray-4); }
+  .facts a { color: var(--sl-color-accent-high); text-underline-offset: 3px; }
+  @media (max-width: 50rem) {
+    .copy-btn { height: var(--site-control-lg); }
+    /* Stacked, so no separator dot starts a line. */
+    .facts { flex-direction: column; gap: var(--site-space-6); }
+    .facts li + li::before { content: none; }
+  }
+
+  @media (max-width: 56rem) {
+    .handoff { grid-template-columns: minmax(0, 1fr); gap: var(--site-space-40); }
+  }
+</style>

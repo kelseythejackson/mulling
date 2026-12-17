@@ -2,9 +2,21 @@
 export type Painter = (ctx: CanvasRenderingContext2D, size: number, seconds: number, color: string) => void;
 
 /** Names of the loaders that ship with the library. */
-export type BuiltInLoaderType = 'breath' | 'orbit' | 'tide' | 'blink' | 'coil' | 'murmur' | 'scribble' | 'pond';
-export type CssLoaderType = 'breath' | 'orbit' | 'tide' | 'blink';
-export type CanvasLoaderType = 'coil' | 'murmur' | 'scribble' | 'pond';
+export type BuiltInLoaderType =
+  | 'breath'
+  | 'orbit'
+  | 'ember'
+  | 'skim'
+  | 'tide'
+  | 'blink'
+  | 'murmur'
+  | 'sweep'
+  | 'coil'
+  | 'scribble'
+  | 'pond'
+  | 'hum';
+export type CssLoaderType = 'breath' | 'orbit' | 'ember' | 'skim' | 'tide' | 'blink';
+export type CanvasLoaderType = 'murmur' | 'sweep' | 'coil' | 'scribble' | 'pond' | 'hum';
 
 /**
  * Any registered loader. Built-in names autocomplete; any other string works once a loader

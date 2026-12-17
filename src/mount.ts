@@ -147,6 +147,18 @@ function freezeAnimations(el: Element, seconds: number | undefined): void {
   }
 }
 
+/**
+ * Whether people can see the loader. A hidden loader shouldn't speak: screen-reader users would hear about something
+ * nobody else can see. checkVisibility() covers `hidden`, `display: none` and closed <details>, on the loader or any
+ * ancestor, across shadow roots. Without it (older browsers, test DOMs), look for a `hidden` attribute instead.
+ */
+function isShown(el: Element): boolean {
+  if (el.checkVisibility) return el.checkVisibility();
+  // Step out through shadow roots: a document has no host, which ends the walk.
+  for (let n: Element | undefined = el; n; n = (n.getRootNode() as ShadowRoot).host) if (n.closest('[hidden]')) return false;
+  return true;
+}
+
 /** The document timeline's current time in ms, or null where there is none (old browsers, test DOMs). */
 function timelineNow(doc: Document): number | null {
   const t = doc.timeline?.currentTime;
@@ -238,7 +250,9 @@ export function mount(target: HTMLElement | ShadowRoot, options: MountOptions = 
     }
 
     // A loader that isn't on the page yet stays quiet; it speaks once it's attached (see waitUntilAttached).
-    const speak = opts.announce === 'polite' && label !== null;
+    // A hidden one stays quiet too, and speaks its words when it's shown (the element re-checks when its own
+    // `hidden` attribute changes; otherwise at the next update() or refresh()).
+    const speak = opts.announce === 'polite' && label !== null && (!host.isConnected || isShown(host));
     if (speak && label !== spoken && host.isConnected) {
       announce(owner, label, host, opts.state === 'error');
       spoken = label;

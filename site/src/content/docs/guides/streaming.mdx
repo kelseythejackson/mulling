@@ -3,121 +3,276 @@ title: Stream a response
 description: Wire a loader to a streaming AI response, from the moment the user asks to the finished answer or an error.
 ---
 
-import { Tabs, TabItem, Steps } from '@astrojs/starlight/components';
+import { Tabs, TabItem } from '@astrojs/starlight/components';
 import StreamDemo from '../../../components/StreamDemo.astro';
 
-Most chat interfaces go through the same steps. Each one maps to a state:
+Wire a loader to your AI's response, so people see, and screen readers hear, each stage of the answer. Most chat interfaces go through the same steps, and each one has a state:
 
-<Steps>
-
-1. **The user asks.** Show `thinking` straight away, before the request has even left.
-2. **The AI uses a tool**, such as a web search, if your API tells you. Show `searching`.
-3. **The first words arrive.** Show `writing`, and stream the text in next to it.
-4. **The stream ends.** Show `done`. Or, if anything failed along the way, show `error`.
-
-</Steps>
+- **The user asks.** Show `thinking` right away, before the request has even left.
+- **The AI uses a tool**, such as a web search, if your API tells you. Show `searching`.
+- **The first words arrive.** Show `writing`, and stream the text in next to it.
+- **The stream ends.** Show `done`. Or, if anything failed along the way, show `error`.
 
 <StreamDemo />
 
-## The code
+## Wire it to your stream
 
-These examples read a plain text stream from `/api/chat`. Swap in your own endpoint; only the four state changes matter.
+These examples send the question to `/api/chat`, which streams back [events](#your-apis-events): `{"type":"tool"}` when the AI starts a tool, such as a web search, and `{"type":"text","text":"…"}` as the answer arrives. Each has three parts: the markup, a submit handler that sets each state, and `events()`, which reads the stream one event at a time.
+
+Each one is complete. It needs an endpoint that streams those events, and the JS tab needs a bundler, such as Vite. Asking again while an answer is still streaming cancels the old one, so two answers never mix.
 
 <Tabs syncKey="framework">
 <TabItem label="HTML">
-```html
-<mulling-status id="status" hidden></mulling-status>
+```html title="index.html"
+<script src="https://cdn.jsdelivr.net/npm/mulling@1/dist/mulling.umd.js"></script>
+<script>Mulling.defineElement();</script>
+
+<form id="ask">
+  <label>Your question <input name="question" required /></label>
+  <button>Ask</button>
+</form>
+<p>
+  <!-- Hidden, so it stays quiet until the first question. -->
+  <mulling-status id="status" hidden
+    label-thinking="Thinking about your question"
+    label-searching="Searching the web"
+    label-writing="Writing the answer"
+    label-done="Answer ready"
+    label-error="Couldn't finish the answer. Try again"></mulling-status>
+  <!-- The same words for sighted readers; the loader already says them aloud. -->
+  <span id="words" aria-hidden="true"></span>
+</p>
 <p id="answer"></p>
 
 <script>
-  async function ask(question) {
-    const status = document.getElementById('status');
-    const answer = document.getElementById('answer');
+  const status = document.getElementById('status');
+  const words = document.getElementById('words');
+  const answer = document.getElementById('answer');
+  let controller;
+
+  function show(state) {
+    status.setAttribute('state', state);
+    words.textContent = status.getAttribute(`label-${state}`);
+  }
+
+  document.getElementById('ask').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    controller?.abort(); // a new question replaces one still streaming
+    controller = new AbortController();
+    const { signal } = controller;
     answer.textContent = '';
+    answer.setAttribute('aria-busy', 'true');
     status.hidden = false;
-    status.setAttribute('state', 'thinking');
+    show('thinking');
     try {
-      const res = await fetch('/api/chat', { method: 'POST', body: JSON.stringify({ question }) });
-      if (!res.ok) throw new Error(res.statusText);
-      const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
-      for (;;) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        status.setAttribute('state', 'writing');
-        answer.textContent += value;
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question: event.target.question.value }),
+        signal,
+      });
+      if (!res.ok || !res.body) throw new Error(res.statusText);
+      for await (const e of events(res)) {
+        if (e.type === 'tool') show('searching');
+        if (e.type === 'text') {
+          show('writing');
+          answer.textContent += e.text;
+        }
       }
-      status.setAttribute('state', 'done');
-    } catch {
-      status.setAttribute('state', 'error');
+      show('done');
+    } catch (error) {
+      if (error.name === 'AbortError') return; // replaced by a newer question
+      show('error');
+    } finally {
+      if (!signal.aborted) answer.removeAttribute('aria-busy');
     }
+  });
+
+  // Reads the response one event at a time: one JSON object per line.
+  async function* events(res) {
+    const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+    let pending = ''; // part of a line that hasn't finished arriving
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      const lines = (pending + value).split('\n');
+      pending = lines.pop();
+      for (const line of lines) if (line.trim()) yield JSON.parse(line);
+    }
+    if (pending.trim()) yield JSON.parse(pending); // a last line with no newline after it
   }
 </script>
 ```
 </TabItem>
 <TabItem label="JS">
-```js
+```html title="index.html"
+<form id="ask">
+  <label>Your question <input name="question" required /></label>
+  <button>Ask</button>
+</form>
+<p>
+  <span id="status"></span>
+  <!-- The same words for sighted readers; the loader already says them aloud. -->
+  <span id="words" aria-hidden="true"></span>
+</p>
+<p id="answer"></p>
+<script type="module" src="./chat.js"></script>
+```
+
+```js title="chat.js"
 import { mount } from 'mulling';
 
-// Mount once; each question then only changes the state.
-const status = mount(document.querySelector('#status'));
-const answerEl = document.querySelector('#answer');
+const labels = {
+  thinking: 'Thinking about your question',
+  searching: 'Searching the web',
+  writing: 'Writing the answer',
+  done: 'Answer ready',
+  error: "Couldn't finish the answer. Try again",
+};
+const words = document.querySelector('#words');
+const answer = document.querySelector('#answer');
+let status; // mounted on the first question, so nothing is announced before then
+let controller;
 
-export async function ask(question) {
-  status.update({ state: 'thinking' });
-  answerEl.textContent = '';
+function show(state) {
+  status.update({ state });
+  words.textContent = labels[state];
+}
+
+document.querySelector('#ask').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  controller?.abort(); // a new question replaces one still streaming
+  controller = new AbortController();
+  const { signal } = controller;
+  answer.textContent = '';
+  answer.setAttribute('aria-busy', 'true');
+  status ??= mount(document.querySelector('#status'), { labels });
+  show('thinking');
   try {
-    const res = await fetch('/api/chat', { method: 'POST', body: JSON.stringify({ question }) });
-    if (!res.ok) throw new Error(res.statusText);
-    const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
-    for (;;) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      status.update({ state: 'writing' });
-      answerEl.textContent += value;
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question: event.target.question.value }),
+      signal,
+    });
+    if (!res.ok || !res.body) throw new Error(res.statusText);
+    for await (const e of events(res)) {
+      if (e.type === 'tool') show('searching');
+      if (e.type === 'text') {
+        show('writing');
+        answer.textContent += e.text;
+      }
     }
-    status.update({ state: 'done' });
-  } catch {
-    status.update({ state: 'error' });
+    show('done');
+  } catch (error) {
+    if (error.name === 'AbortError') return; // replaced by a newer question
+    show('error');
+  } finally {
+    if (!signal.aborted) answer.removeAttribute('aria-busy');
   }
+});
+
+// Reads the response one event at a time: one JSON object per line.
+async function* events(res) {
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+  let pending = ''; // part of a line that hasn't finished arriving
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    const lines = (pending + value).split('\n');
+    pending = lines.pop();
+    for (const line of lines) if (line.trim()) yield JSON.parse(line);
+  }
+  if (pending.trim()) yield JSON.parse(pending); // a last line with no newline after it
 }
 ```
 </TabItem>
 <TabItem label="React">
 ```tsx title="Ask.tsx"
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Mulling } from 'mulling/react';
 import type { LoaderState } from 'mulling';
+
+const labels: Record<LoaderState, string> = {
+  thinking: 'Thinking about your question',
+  searching: 'Searching the web',
+  writing: 'Writing the answer',
+  done: 'Answer ready',
+  error: "Couldn't finish the answer. Try again",
+};
 
 export function Ask() {
   const [status, setStatus] = useState<LoaderState>();
   const [answer, setAnswer] = useState('');
+  const [busy, setBusy] = useState(false);
+  const controller = useRef<AbortController | null>(null);
 
   async function ask(question: string) {
+    controller.current?.abort(); // a new question replaces one still streaming
+    const { signal } = (controller.current = new AbortController());
     setAnswer('');
+    setBusy(true);
     setStatus('thinking');
     try {
-      const res = await fetch('/api/chat', { method: 'POST', body: JSON.stringify({ question }) });
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question }),
+        signal,
+      });
       if (!res.ok || !res.body) throw new Error(res.statusText);
-      const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
-      for (;;) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        setStatus('writing');
-        setAnswer((a) => a + value);
+      for await (const e of events(res)) {
+        if (e.type === 'tool') setStatus('searching');
+        if (e.type === 'text') {
+          setStatus('writing');
+          setAnswer((a) => a + e.text);
+        }
       }
       setStatus('done');
-    } catch {
+    } catch (error) {
+      if ((error as Error).name === 'AbortError') return; // replaced by a newer question
       setStatus('error');
+    } finally {
+      if (!signal.aborted) setBusy(false);
     }
   }
 
   return (
     <>
-      <button onClick={() => ask('What is Mulling?')}>Ask</button>
-      {status && <Mulling state={status} />}
-      <p>{answer}</p>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          ask(String(new FormData(event.currentTarget).get('question')));
+        }}
+      >
+        <label>Your question <input name="question" required /></label>
+        <button>Ask</button>
+      </form>
+      {/* Rendered from the first question on, so nothing is announced before then. */}
+      {status && (
+        <p>
+          <Mulling state={status} labels={labels} />
+          {/* The same words for sighted readers; the loader already says them aloud. */}
+          <span aria-hidden="true">{labels[status]}</span>
+        </p>
+      )}
+      <p aria-busy={busy}>{answer}</p>
     </>
   );
+}
+
+// Reads the response one event at a time: one JSON object per line.
+async function* events(res: Response): AsyncGenerator<{ type: string; text?: string }> {
+  const reader = res.body!.pipeThrough(new TextDecoderStream()).getReader();
+  let pending = ''; // part of a line that hasn't finished arriving
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    const lines = (pending + value).split('\n');
+    pending = lines.pop() ?? '';
+    for (const line of lines) if (line.trim()) yield JSON.parse(line);
+  }
+  if (pending.trim()) yield JSON.parse(pending); // a last line with no newline after it
 }
 ```
 </TabItem>
@@ -128,44 +283,101 @@ import { ref } from 'vue';
 import { Mulling } from 'mulling/vue';
 import type { LoaderState } from 'mulling';
 
+const labels: Record<LoaderState, string> = {
+  thinking: 'Thinking about your question',
+  searching: 'Searching the web',
+  writing: 'Writing the answer',
+  done: 'Answer ready',
+  error: "Couldn't finish the answer. Try again",
+};
+
+const question = ref('');
 const status = ref<LoaderState>();
 const answer = ref('');
+const busy = ref(false);
+let controller: AbortController | undefined;
 
-async function ask(question: string) {
+async function ask() {
+  controller?.abort(); // a new question replaces one still streaming
+  controller = new AbortController();
+  const { signal } = controller;
   answer.value = '';
+  busy.value = true;
   status.value = 'thinking';
   try {
-    const res = await fetch('/api/chat', { method: 'POST', body: JSON.stringify({ question }) });
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question: question.value }),
+      signal,
+    });
     if (!res.ok || !res.body) throw new Error(res.statusText);
-    const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
-    for (;;) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      status.value = 'writing';
-      answer.value += value;
+    for await (const e of events(res)) {
+      if (e.type === 'tool') status.value = 'searching';
+      if (e.type === 'text') {
+        status.value = 'writing';
+        answer.value += e.text;
+      }
     }
     status.value = 'done';
-  } catch {
+  } catch (error) {
+    if ((error as Error).name === 'AbortError') return; // replaced by a newer question
     status.value = 'error';
+  } finally {
+    if (!signal.aborted) busy.value = false;
   }
+}
+
+// Reads the response one event at a time: one JSON object per line.
+async function* events(res: Response): AsyncGenerator<{ type: string; text?: string }> {
+  const reader = res.body!.pipeThrough(new TextDecoderStream()).getReader();
+  let pending = ''; // part of a line that hasn't finished arriving
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    const lines = (pending + value).split('\n');
+    pending = lines.pop() ?? '';
+    for (const line of lines) if (line.trim()) yield JSON.parse(line);
+  }
+  if (pending.trim()) yield JSON.parse(pending); // a last line with no newline after it
 }
 </script>
 
 <template>
-  <button @click="ask('What is Mulling?')">Ask</button>
-  <Mulling v-if="status" :state="status" />
-  <p>{{ answer }}</p>
+  <form @submit.prevent="ask">
+    <label>Your question <input v-model="question" required /></label>
+    <button>Ask</button>
+  </form>
+  <!-- Rendered from the first question on, so nothing is announced before then. -->
+  <p v-if="status">
+    <Mulling :state="status" :labels="labels" />
+    <!-- The same words for sighted readers; the loader already says them aloud. -->
+    <span aria-hidden="true">{{ labels[status] }}</span>
+  </p>
+  <p :aria-busy="busy">{{ answer }}</p>
 </template>
 ```
 </TabItem>
 </Tabs>
 
-Setting `writing` for every chunk is fine: nothing changes, and nothing is announced again, until the state does.
+In HTML, the `label-…` attributes set the words screen readers hear when each state starts; in JS, React and Vue, the `labels` option does. Without them they hear “Thinking”, “Writing” and “Done”, which say that something is happening but not what. Write them for your product, as in [Choosing a loader](../choosing/#words). The same words also appear on screen, hidden from screen readers, so everyone gets them once.
 
-## Showing `searching`
+Setting `writing` for every piece of text is fine: nothing changes, and nothing is announced again, until the state does.
 
-A plain text stream doesn't say when the AI is searching. Some APIs send events, such as a tool-use or search event, before the text starts. Set `searching` when one arrives, and `writing` when the text begins. Without such events, go straight from `thinking` to `writing`.
+If the stream fails partway, the text that arrived stays on screen, and the error words next to the loader say the answer is unfinished, so people know not to rely on it.
+
+## Your API's events
+
+An event is a small message that says what kind it is. AI APIs send them while they work: Anthropic's Messages API starts a `tool_use` content block when the model calls a tool, and OpenAI's Chat Completions API sends `tool_calls` in its updates. Text arrives as events too.
+
+Have your server pass on just the two kinds these examples read, one per line: `{"type":"tool"}` when a tool starts, and `{"type":"text","text":"…"}` for each piece of the answer. Your server already sits between the browser and the AI's API, which keeps your API key off the page.
+
+If your stream is plain text, there are no tool events: skip `events()`, add each chunk to the answer as it arrives, and go straight from `thinking` to `writing`.
+
+## Where screen readers find the answer
+
+Don't make the answer a live region, the part of a page screen readers read aloud when it changes. Streamed text arrives in pieces, and a live region would read out every piece. Mulling announces the stages instead, ending with your `done` words, and people then move to the answer as they would to any text. If your chat moves keyboard focus to new answers, do it on `done`, not while text is streaming. See [Accessibility](../../accessibility/#what-your-app-should-do) for the rest.
 
 ## After `done`
 
-You can swap the loader for the answer straight away, or leave its check mark as a sign the answer is complete. See [Endings](../ai-states/#endings).
+You can swap the loader for the answer right away, or leave its check mark as a sign the answer is complete. See [AI states](../ai-states/#endings).

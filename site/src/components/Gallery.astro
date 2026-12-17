@@ -1,61 +1,115 @@
 ---
 // Every built-in loader, from the library itself, so the gallery can never fall out of date.
-import { allLoaders } from 'mulling';
+// One row per AI state, matching "Choosing a loader": the state's default first, then the alternatives.
+import { allLoaders, defaultStateLoaders } from 'mulling';
 import Loader from './Loader.astro';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const groups = [
+  { state: 'thinking', label: 'Thinking', example: '“Thinking about your question”', types: ['breath', 'orbit', 'ember'] },
+  { state: 'searching', label: 'Searching', example: '“Searching 3 sources”', types: ['murmur', 'skim', 'sweep'] },
+  { state: 'writing', label: 'Writing', example: '“Writing the answer”', types: ['tide', 'scribble', 'coil'] },
+  {
+    state: null,
+    label: 'Voice and personality',
+    example: 'Listening, speaking aloud, or a friendly face',
+    types: ['blink', 'pond', 'hum'],
+  },
+];
+// What each alternative is good for, in the words of guides/choosing.mdx.
+const notes: Record<string, string> = {
+  orbit: 'Busier. Also suits searching',
+  ember: 'The quietest signal',
+  skim: 'Reading down a list of results',
+  sweep: 'Looking things up',
+  hum: 'Speaking aloud',
+  scribble: 'A pen tracing loops',
+  coil: 'A line winding and unwinding',
+  blink: 'A friendly face',
+  pond: 'Listening',
+};
+const byType = new Map(allLoaders.map((l) => [l.type, l]));
+const placed = new Set(groups.flatMap((g) => g.types));
+// A loader added to the library later still shows up, in the last row, until it's given one of its own.
+groups[groups.length - 1].types.push(...allLoaders.map((l) => l.type).filter((t) => !placed.has(t)));
+const isDefault = (state: string | null, type: string) =>
+  state != null && defaultStateLoaders[state as keyof typeof defaultStateLoaders] === type;
+const slug = (s: string) => `gallery-${s.toLowerCase().replace(/\s+/g, '-')}`;
 ---
-<ul class="not-content gallery" role="list">
-  {allLoaders.map((l) => (
-    <li class="tile">
-      <div class="art"><Loader type={l.type} size={48} /></div>
-      <span class="try" aria-hidden="true">Try it →</span>
-      <div class="meta">
-        <!-- The name is the link; its ::after stretches over the whole tile, so the tile is one click target. -->
-        <a class="name" href={`${base}/guides/loaders/?loader=${l.type}#playground`}>{l.name}<span class="sr-only">: try it in the playground</span></a>
-        <span class="tech">{l.tech === 'css' ? 'CSS' : 'Canvas'}</span>
-        <button type="button" class="copy" data-copy={`<mulling-status type="${l.type}"></mulling-status>`} aria-label={`Copy the ${l.name} snippet`}>Copy</button>
+<div class="not-content gallery">
+  {groups.map((g) => (
+    <section class="group" aria-labelledby={slug(g.label)}>
+      <div class="label">
+        <h3 id={slug(g.label)}>{g.label}</h3>
+        <p class="example">{g.example}</p>
       </div>
-    </li>
+      <ul class="tiles" role="list">
+        {g.types.map((type) => {
+          const l = byType.get(type);
+          if (!l) return null;
+          const def = isDefault(g.state, type);
+          return (
+            <li class="tile">
+              <div class="art"><Loader type={l.type} size={88} /></div>
+              <div class="meta">
+                <!-- The name is the link; its ::after stretches over the whole tile, so the tile is one click target
+                     with one action: open the loader in the playground, which writes its code. -->
+                <a class="name" href={`${base}/guides/loaders/?loader=${l.type}#playground`}>{l.name}<span class="sr-only">: try it in the playground</span></a>
+                <span class="suits">{def ? <span class="default">Default<span class="for"> for {g.state}</span></span> : (notes[l.type] ?? l.description)}</span>
+                <span class="try" aria-hidden="true">Try it →</span>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   ))}
-</ul>
+</div>
 
 <style>
-  .gallery { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--sl-color-hairline); border-radius: var(--site-radius); overflow: hidden; }
-  .tile { position: relative; display: flex; flex-direction: column; height: 10.5rem; border-right: 1px solid var(--sl-color-hairline); border-bottom: 1px solid var(--sl-color-hairline); transition: background-color .15s ease; }
-  .tile:nth-child(4n) { border-right: 0; }
-  .tile:nth-last-child(-n + 4) { border-bottom: 0; }
+  /* Rows of states, each with its label on the left and its loaders in fixed-width tiles. */
+  .gallery { border: 1px solid var(--sl-color-hairline); border-radius: var(--site-radius); overflow: hidden; }
+  .group { display: grid; grid-template-columns: 9rem repeat(3, minmax(0, 1fr)); }
+  .group + .group { border-top: 1px solid var(--sl-color-hairline); }
+  .label { padding: var(--site-space-16); border-right: 1px solid var(--sl-color-hairline); }
+  .label h3 { margin: 0; font-size: var(--sl-text-sm); font-weight: 600; letter-spacing: -0.01em; color: var(--sl-color-white); }
+  /* The words a real app would show at this state: the gallery keeps the hero's "what the AI is doing". */
+  .example { margin: var(--site-space-4) 0 0; font-size: var(--sl-text-xs); line-height: 1.45; color: var(--sl-color-gray-3); }
+  .tiles { display: contents; list-style: none; padding: 0; margin: 0; }
+  .tile { position: relative; display: flex; flex-direction: column; min-height: 10rem; margin: 0; border-right: 1px solid var(--sl-color-hairline); transition: background-color .15s ease; }
+  .tile:last-child { border-right: 0; }
+  /* Hover shows in the name too, not only in a background step the eye can barely see. */
   .tile:hover, .tile:focus-within { background: var(--sl-color-gray-6); }
-  .art { flex: 1; display: grid; place-items: center; color: var(--sl-color-accent); }
+  .tile:hover .name { text-decoration: underline; text-underline-offset: 3px; }
+  /* The loader is the product: large, and centered in its tile, with the text centered under it on one axis. */
+  .art { flex: 1; display: grid; place-items: center; padding: var(--site-space-16) var(--site-space-16) 0; color: var(--sl-color-accent); }
   .name::after { content: ''; position: absolute; inset: 0; }
-  .name { text-decoration: none; }
+  .name { text-decoration: none; color: var(--sl-color-white); font-weight: 500; }
   /* The whole tile shows focus where :has() works; elsewhere the link keeps its own ring. */
   @supports selector(:has(*)) {
     .name:focus-visible { outline: none; }
     .tile:has(.name:focus-visible) { outline: 2px solid var(--sl-color-accent); outline-offset: -3px; }
   }
-  /* Shown on hover and keyboard focus only: the highlighted tile already says it's clickable. */
-  .try { position: absolute; top: var(--site-space-12); right: var(--site-space-16); font-size: var(--sl-text-2xs); color: var(--sl-color-accent-high); opacity: 0; transition: opacity .15s ease; }
-  .tile:hover .try, .tile:focus-within .try { opacity: 1; }
-  /* Wraps on narrow tiles, so Copy moves under the name instead of being cut off. */
-  .meta { display: flex; flex-wrap: wrap; row-gap: var(--site-space-4); align-items: center; gap: var(--site-space-8); padding: 0 var(--site-space-16) var(--site-space-16); font-size: var(--sl-text-sm); }
-  .name { color: var(--sl-color-white); }
-  .tech { color: var(--sl-color-gray-3); font-family: var(--__sl-font-mono); font-size: var(--sl-text-2xs); }
-  .copy { all: unset; position: relative; z-index: 1; cursor: pointer; margin-left: auto; font-size: var(--sl-text-xs); color: var(--sl-color-gray-3); padding: var(--site-space-4) var(--site-space-8); border-radius: var(--site-radius-sm); border: 1px solid transparent; }
-  .tile:hover .copy, .copy:focus-visible { color: var(--sl-color-accent-high); border-color: var(--site-control-border); }
-  .copy:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: 1px; }
-  @media (hover: none) { .copy { color: var(--sl-color-accent-high); } }
+  /* Name, then what it suits, then the action, visible at rest so the tile says it's clickable before any
+     hover, and brighter on hover and focus. */
+  .meta { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--site-space-2); padding: var(--site-space-8) var(--site-space-16) var(--site-space-12); font-size: var(--sl-text-sm); }
+  .suits { min-height: 1.4em; color: var(--sl-color-gray-3); font-size: var(--sl-text-xs); line-height: 1.4; }
+  /* "Default" is a word in an outline, not just a brighter color. */
+  .default { display: inline-block; padding: var(--site-space-2) var(--site-space-6); border: 1px solid var(--site-control-border); border-radius: var(--site-radius-sm); color: var(--sl-color-white); font-size: var(--sl-text-2xs); line-height: 1.4; vertical-align: top; }
+  .try { margin-top: var(--site-space-4); font-size: var(--sl-text-xs); color: var(--sl-color-gray-3); transition: color .15s ease; }
+  .tile:hover .try, .tile:focus-within .try { color: var(--sl-color-accent-high); }
+
+  /* Narrow: the label becomes a heading row, and each state's three loaders stay together in one row. */
   @media (max-width: 50rem) {
-    .gallery { grid-template-columns: repeat(2, 1fr); }
-    .tile:nth-child(4n) { border-right: 1px solid var(--sl-color-hairline); }
-    .tile:nth-child(2n) { border-right: 0; }
-    .tile:nth-last-child(-n + 4) { border-bottom: 1px solid var(--sl-color-hairline); }
-    .tile:nth-last-child(-n + 2) { border-bottom: 0; }
+    .group { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .label { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--site-space-2) var(--site-space-12); border-right: 0; border-bottom: 1px solid var(--sl-color-hairline); padding: var(--site-space-12) var(--site-space-16); }
+    .example { margin: 0; }
+    .tile { min-height: 0; }
+    .art { padding: var(--site-space-12) var(--site-space-8) 0; min-height: 5.5rem; }
+    .meta { padding: var(--site-space-6) var(--site-space-12) var(--site-space-12); }
+    .suits { min-height: 2.8em; font-size: var(--sl-text-2xs); }
+    /* The row heading names the state already; the full words stay for screen readers. */
+    .for { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .try { font-size: var(--sl-text-2xs); }
   }
 </style>
-
-<script>
-  import { copyText } from '../scripts/copy.ts';
-  for (const b of document.querySelectorAll<HTMLButtonElement>('.gallery [data-copy]')) {
-    b.addEventListener('click', () => copyText(b, b.dataset.copy ?? ''));
-  }
-</script>

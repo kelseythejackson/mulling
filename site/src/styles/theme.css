@@ -1,53 +1,59 @@
-/* Design direction A, "Quiet Instrument": monochrome, one accent, hairline borders, Geist.
-   Every text color below meets WCAG AA (4.5:1) on every surface it's used on; see the contrast check in
-   site/scripts/check-site.mjs, which runs axe on the built pages. */
+/* Two styles, switched from the header (src/components/StyleSelect.astro), each with a dark and a light mode:
+     Moonwalk, the default: a two-ink screenprint. Navy and coral, Bricolage Grotesque, round shapes.
+     Orbit: a technical drawing. Midnight blue, hairline rules, a lunar-green accent, Unbounded and IBM Plex.
+   <html data-style> is set before first paint by the head script in astro.config.mjs. The spacing, radius and
+   control-height scales are shared; the styles change colors, type and how round things are.
+   Every text color below meets WCAG AA (4.5:1) on every surface it's used on, control borders 3:1; see the
+   contrast check in site/scripts/check-site.mjs, which runs axe on the built pages in both styles and modes.
+   Fonts: src/styles/fonts.css. */
 
-@font-face {
-  font-family: Geist;
-  src: url("../fonts/Geist-Variable.woff2") format("woff2");
-  font-weight: 100 900;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Geist Mono";
-  src: url("../fonts/GeistMono-Variable.woff2") format("woff2");
-  font-weight: 100 900;
-  font-display: swap;
-}
-
-/* Dark (Starlight's default block) */
+/* ================= Moonwalk, dark (the default) ================= */
 :root {
-  --sl-font: Geist, system-ui, sans-serif;
-  --sl-font-mono: "Geist Mono", ui-monospace, monospace;
+  --sl-font: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --sl-font-mono: "Space Mono", ui-monospace, monospace;
+  /* Headings: each style's display face, weight and tracking. */
+  --site-font-display: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --site-display-weight: 800;
+  --site-display-tracking: -0.035em;
 
-  --sl-color-white: #ffffff; /* headings */
-  --sl-color-gray-1: #ededed;
-  --sl-color-gray-2: #d4d4d4; /* body text, 13.6:1 */
-  --sl-color-gray-3: #a1a1a1; /* muted text, 7.0:1 */
-  --sl-color-gray-4: #6b6b6b;
-  --sl-color-gray-5: #262626; /* hairlines */
-  --sl-color-gray-6: #111111; /* surfaces */
-  --sl-color-black: #0a0a0a; /* page */
+  --sl-color-white: #f3f6fa; /* headings */
+  --sl-color-gray-1: #e6ebf1;
+  --sl-color-gray-2: #dce3ea; /* body text, 11.9:1 */
+  --sl-color-gray-3: #9aa5bf; /* muted text, 6.2:1 */
+  --sl-color-gray-4: #6773a0;
+  --sl-color-gray-5: #2c3760; /* hairlines */
+  --sl-color-gray-6: #222c4d; /* surfaces */
+  --sl-color-black: #1b2440; /* page: ink navy */
 
-  --sl-color-accent-low: #1a2145;
-  --sl-color-accent: #8ea2ff;
-  --sl-color-accent-high: #c2ccff;
+  --sl-color-accent-low: #4a2d45;
+  --sl-color-accent: #e5677a; /* coral */
+  --sl-color-accent-high: #f2a3ae; /* links, 7.9:1 */
 
-  --sl-color-bg-nav: #0a0a0a;
-  --sl-color-bg-sidebar: #0a0a0a;
-  --sl-color-bg-inline-code: #161616;
-  --sl-color-hairline: #262626;
+  --sl-color-bg-nav: #0f1628;
+  --sl-color-bg-sidebar: #0f1628;
+  --sl-color-bg-inline-code: #0f1628;
+  --sl-color-hairline: #2c3760;
   --sl-color-hairline-light: var(--sl-color-hairline); /* Starlight reads both; they're the same here */
 
-  --site-code-bg: #161616;
+  --site-code-bg: #0f1628;
   /* Borders that identify a control (buttons, selects, color inputs, segmented groups, chips): at least 3:1
      (WCAG 1.4.11). Decorative outlines (cards, dividers) use --sl-color-hairline. */
-  --site-control-border: #6b6b6b; /* 3.7:1 on #0a0a0a */
+  --site-control-border: #6773a0; /* 3.4:1 on the page, 3.9:1 on the nav */
+  /* Text on an accent fill (chosen segments, primary buttons, the current page). */
+  --site-on-accent: #0f1628; /* 5.8:1 on coral */
 
   /* Done and error marks get their own colors (the library's default is the loader color). The library reads
      these custom properties through each loader's shadow root. Both are at least 4.5:1 on page and surface. */
-  --mulling-done: #3fb950; /* 7.8:1 on #0a0a0a */
-  --mulling-error: #f85149; /* 5.9:1 on #0a0a0a */
+  --mulling-done: #6fd08c; /* 8.1:1 on the page, 7.2:1 on the surface */
+  --mulling-error: #ff6b6b; /* 5.2:1 on the page, 4.6:1 on the surface */
+
+  /* The landing page's screenprint scene (LandingHero.astro). */
+  --mw-moon: #dce3ea;
+  --mw-crater: #1b2440;
+  --mw-half: #f2a3ae;
+  --mw-star: #dce3ea;
+  --mw-sky: #0f1628;
+  --site-band: #0f1628; /* full-width bands on the landing page */
 
   /* Spacing: a 4px scale. Every gap, padding and margin on the site uses one of these. */
   --site-space-2: 2px;
@@ -63,73 +69,186 @@
   --site-space-64: 4rem;
   --site-space-72: 4.5rem;
 
-  /* Radius: small controls, buttons and groups, cards, pills. */
-  --site-radius-sm: 6px;
-  --site-radius-md: 8px;
-  --site-radius: 12px;
-  --site-radius-full: 999px;
-
   /* Control heights: one padding rule (inline 12px, 16px for large) for all three. */
   --site-control-sm: 1.5rem;
   --site-control-md: 2rem;
   --site-control-lg: 2.5rem;
   --site-disabled-opacity: 0.5;
 
-  /* Select chevron (Icon/Chevron in the design file), in the text color: an image can't use currentColor. */
-  --site-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%23ffffff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  /* Radius: small controls, buttons and groups, cards, pills. Moonwalk is round: controls are pills. */
+  --site-radius-sm: 999px;
+  --site-radius-md: 999px;
+  --site-radius: 20px;
+  --site-radius-full: 999px;
+  --site-radius-code: 6px; /* inline code and other small boxes of text */
 
-  --sl-text-h1: 2.5rem;
-  --sl-text-h2: 1.5rem;
-  --sl-text-h3: 1.25rem;
+  /* Select chevron (Icon/Chevron in the design file), in the text color: an image can't use currentColor. */
+  --site-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%23f3f6fa' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+
+  --sl-text-h1: 2.75rem;
+  --sl-text-h2: 1.75rem;
+  --sl-text-h3: 1.3rem;
   --sl-line-height: 1.7;
   --sl-content-width: 46rem;
 }
 
+/* ================= Moonwalk, light ================= */
 :root[data-theme="light"] {
-  --sl-color-white: #0a0a0a;
-  --sl-color-gray-1: #171717;
-  --sl-color-gray-2: #262626; /* body text, 15.1:1 */
-  --sl-color-gray-3: #666666; /* muted text, 5.7:1 */
-  --sl-color-gray-4: #a3a3a3;
-  --sl-color-gray-5: #eaeaea; /* hairlines */
-  --sl-color-gray-6: #fafafa; /* surfaces */
-  --sl-color-gray-7: #fafafa;
-  --sl-color-black: #ffffff;
+  --sl-color-white: #121935;
+  --sl-color-gray-1: #1b2440;
+  --sl-color-gray-2: #1b2440; /* body text, 13.6:1 */
+  --sl-color-gray-3: #56627f; /* muted text, 5.6:1 on the page, 4.9:1 in the sidebar */
+  --sl-color-gray-4: #8892ab;
+  --sl-color-gray-5: #c7cfdb; /* hairlines */
+  --sl-color-gray-6: #e2e7ee; /* surfaces */
+  --sl-color-gray-7: #e2e7ee;
+  --sl-color-black: #eef1f5;
 
-  --sl-color-accent-low: #e8ecfb;
-  --sl-color-accent: #3b5bdb;
-  --sl-color-accent-high: #2f4ab8; /* links, 7.0:1 */
+  --sl-color-accent-low: #f8dce1;
+  --sl-color-accent: #d9536a;
+  --sl-color-accent-high: #a8344b; /* links, 6.2:1 */
+  --sl-color-text-accent: #a8344b; /* Starlight colors light-mode links with the accent itself; coral is too faint for text */
 
-  --sl-color-bg-nav: #ffffff;
-  --sl-color-bg-sidebar: #ffffff;
-  --sl-color-bg-inline-code: #f7f7f7; /* the same as code blocks */
-  --sl-color-hairline: #eaeaea;
+  --sl-color-bg-nav: #dfe5ec;
+  --sl-color-bg-sidebar: #dfe5ec;
+  --sl-color-bg-inline-code: #f8fafc; /* the same as code blocks */
+  --sl-color-hairline: #c7cfdb;
 
-  --site-code-bg: #f7f7f7;
-  --site-control-border: #8a8a8a; /* 3.4:1 on #fff, 3.3:1 on #fafafa */
+  --site-code-bg: #f8fafc;
+  --site-control-border: #6f7a96; /* 3.9:1 on the page, 3.4:1 on the nav */
+  --site-on-accent: #0f1628; /* 4.8:1 on coral */
 
-  --site-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%230a0a0a' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --site-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%23121935' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 
-  --mulling-done: #1a7f37; /* 5.1:1 on #fff, 4.9:1 on #fafafa */
-  --mulling-error: #cf222e; /* 5.4:1 on #fff, 5.1:1 on #fafafa */
+  --mulling-done: #146c2e; /* 5.8:1 on the page, 5.2:1 on the surface */
+  --mulling-error: #b3261e; /* 6.2:1 on the page, 5.6:1 on the surface */
+
+  /* The print inverted: a navy moon with light craters. */
+  --mw-moon: #1b2440;
+  --mw-crater: #eef1f5;
+  --mw-half: #e98292;
+  --mw-star: #1b2440;
+  --mw-sky: #dfe5ec;
+  --site-band: #dfe5ec;
+}
+
+/* ================= Orbit, dark ================= */
+:root[data-style="orbit"] {
+  --sl-font: "IBM Plex Sans", system-ui, sans-serif;
+  --sl-font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --site-font-display: "Unbounded Variable", system-ui, sans-serif;
+  --site-display-weight: 300;
+  --site-display-tracking: -0.03em;
+
+  --sl-color-white: #f2f4f9;
+  --sl-color-gray-1: #e6e9f2;
+  --sl-color-gray-2: #d3d8e6; /* body text, 13.4:1 */
+  --sl-color-gray-3: #8a93b0; /* muted text, 5.9:1 */
+  --sl-color-gray-4: #4a5480;
+  --sl-color-gray-5: #2b3354;
+  --sl-color-gray-6: #121833;
+  --sl-color-black: #0d1226; /* page: midnight */
+
+  --sl-color-accent-low: #1c3a2e;
+  --sl-color-accent: #b7e4c7; /* lunar green */
+  --sl-color-accent-high: #b7e4c7; /* links, 13:1 */
+
+  --sl-color-bg-nav: #0d1226;
+  --sl-color-bg-sidebar: #0d1226;
+  --sl-color-bg-inline-code: #10162e;
+  --sl-color-hairline: #2b3354;
+
+  --site-code-bg: #10162e;
+  --site-control-border: #5f6a96; /* 3.5:1 */
+  --site-on-accent: #0d1226;
+
+  --mulling-done: #8fe0a9; /* 11:1 */
+  --mulling-error: #ff7b72; /* 7.2:1 */
+
+  /* The landing page's ring drawing (LandingHero.astro). */
+  --ob-ring: #3b4570;
+  --ob-dim: #66709a; /* states that aren't current: large text, 3.6:1 */
+  --site-band: #0d1226;
+
+  /* Orbit is drawn: square-ish cards, pill controls. */
+  --site-radius-sm: 999px;
+  --site-radius-md: 999px;
+  --site-radius: 10px;
+  --site-radius-code: 4px;
+
+  --site-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%23f2f4f9' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+
+  --sl-text-h1: 2.4rem;
+  --sl-text-h2: 1.55rem;
+}
+
+/* ================= Orbit, light ================= */
+:root[data-style="orbit"][data-theme="light"] {
+  --sl-color-white: #0a0f22;
+  --sl-color-gray-1: #0d1226;
+  --sl-color-gray-2: #1f2640; /* body text, 14.6:1 */
+  --sl-color-gray-3: #5a6382; /* muted text, 5.7:1 */
+  --sl-color-gray-4: #a3aac0;
+  --sl-color-gray-5: #d5d9e4;
+  --sl-color-gray-6: #eceef4;
+  --sl-color-gray-7: #eceef4;
+  --sl-color-black: #f5f6fa;
+
+  --sl-color-accent-low: #ddefe4;
+  --sl-color-accent: #1e7a4c;
+  --sl-color-accent-high: #1a6a42; /* links, 6.3:1 */
+  --sl-color-text-accent: #1a6a42;
+
+  --sl-color-bg-nav: #f5f6fa;
+  --sl-color-bg-sidebar: #f5f6fa;
+  --sl-color-bg-inline-code: #fbfcfe;
+  --sl-color-hairline: #d5d9e4;
+
+  --site-code-bg: #fbfcfe;
+  --site-control-border: #7a839f; /* 3.6:1 */
+  --site-on-accent: #f5f6fa; /* 5.0:1 on the green */
+
+  --mulling-done: #1a6a42; /* 6.3:1 */
+  --mulling-error: #c4262e; /* 5.7:1 on the page, 5.1:1 on the surface */
+
+  --ob-ring: #a3aac0;
+  --ob-dim: #7a839f; /* 3.6:1 */
+  --site-band: #f5f6fa;
+
+  --site-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%230a0f22' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* Note asides take each style's accent instead of Starlight's blue. */
+:root {
+  --sl-color-blue-low: var(--sl-color-accent-low);
+  --sl-color-blue: var(--sl-color-accent);
+  --sl-color-blue-high: var(--sl-color-accent-high);
 }
 
 /* ---------- Type ---------- */
 body {
   -webkit-font-smoothing: antialiased;
-  font-feature-settings: "ss01";
 }
+/* Headings in each style's display face: Bricolage ExtraBold (Moonwalk), Unbounded Light (Orbit). */
 .sl-markdown-content :is(h1, h2, h3, h4),
 h1#_top {
-  letter-spacing: -0.025em;
-  font-weight: 600;
+  font-family: var(--site-font-display);
+  letter-spacing: -0.02em;
+  font-weight: var(--site-display-weight);
 }
-h1#_top {
-  letter-spacing: -0.035em;
+h1#_top,
+.sl-markdown-content h2 {
+  letter-spacing: var(--site-display-tracking);
+}
+/* Unbounded is wide and light: small headings go back to Plex, so they stay easy to read. */
+:root[data-style="orbit"] .sl-markdown-content :is(h3, h4) {
+  font-family: var(--sl-font);
+  font-weight: 600;
+  letter-spacing: 0;
 }
 .sl-markdown-content code:not(pre code) {
   border: 1px solid var(--sl-color-hairline);
-  border-radius: var(--site-radius-sm);
+  border-radius: var(--site-radius-code);
   padding: 0.05em 0.35em; /* em: scales with the code text */
   font-size: 0.86em;
 }
@@ -138,15 +257,17 @@ h1#_top {
 header.header {
   border-bottom: 1px solid var(--sl-color-hairline);
 }
-.site-title img {
-  width: 18px;
-  height: 18px;
-}
 .site-title {
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  font-size: 1rem;
+  font-family: var(--site-font-display);
+  font-weight: var(--site-display-weight);
+  letter-spacing: -0.02em;
+  font-size: 1.1rem;
   color: var(--sl-color-white);
+}
+:root[data-style="orbit"] .site-title {
+  font-weight: 400;
+  font-size: 1rem;
+  letter-spacing: 0;
 }
 /* Sidebar group labels: small and muted, so the page links carry the weight. */
 nav.sidebar .group-label .large {
@@ -158,16 +279,26 @@ nav.sidebar .group-label .large {
 nav.sidebar .top-level > li + li {
   margin-top: var(--site-space-6);
 }
+/* The current page. Moonwalk: a coral pill. Orbit: a fine accent outline around the whole link, like the lit
+   ring in its drawing. Neither uses a bar down one side (a pattern this site avoids). */
+nav.sidebar a {
+  border-radius: var(--site-radius-md);
+}
 nav.sidebar a[aria-current="page"],
 nav.sidebar a[aria-current="page"]:hover {
-  background: var(--sl-color-gray-6);
-  color: var(--sl-color-white);
-  font-weight: 500;
-  box-shadow: inset 2px 0 0 var(--sl-color-accent);
+  background: var(--sl-color-accent);
+  color: var(--site-on-accent);
+  font-weight: 700;
 }
-/* In light mode the surface (#fafafa) is too close to white to mark the current page: use the code gray. */
-:root[data-theme="light"] nav.sidebar a[aria-current="page"] {
-  background: var(--site-code-bg);
+:root[data-style="orbit"] nav.sidebar a {
+  border-radius: 0;
+}
+:root[data-style="orbit"] nav.sidebar a[aria-current="page"],
+:root[data-style="orbit"] nav.sidebar a[aria-current="page"]:hover {
+  background: transparent;
+  color: var(--sl-color-accent-high);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--sl-color-accent);
 }
 .right-sidebar {
   border-inline-start: 1px solid var(--sl-color-hairline);
@@ -177,9 +308,87 @@ nav.sidebar a[aria-current="page"]:hover {
   font-weight: 500;
   color: var(--sl-color-white);
 }
+/* The current section: brighter and heavier, with no stripe down one side. */
 starlight-toc a[aria-current="true"] {
   color: var(--sl-color-white);
-  box-shadow: inset 1px 0 0 var(--sl-color-white);
+  font-weight: 500;
+}
+
+/* The phone menu button: a flat 40px control like the site's others, instead of Starlight's shadowed disc. */
+:root {
+  --sl-menu-button-size: 2.5rem;
+}
+button.sl-menu-button,
+:root[data-theme="light"] button.sl-menu-button {
+  padding: 0.625rem;
+  border: 1px solid var(--site-control-border);
+  border-radius: var(--site-radius-md);
+  background-color: var(--sl-color-black);
+  color: var(--sl-color-white);
+  box-shadow: none;
+}
+button.sl-menu-button:has(~ :popover-open),
+:root[data-theme="light"] button.sl-menu-button:has(~ :popover-open) {
+  background-color: var(--sl-color-gray-6);
+}
+
+/* Browser surfaces in the palette: selected text in the accent's low tone, the caret in the accent, and
+   scrollbars in the hairline grays, so the parts the browser draws match the parts the site draws. */
+::selection {
+  background: var(--sl-color-accent-low);
+  color: var(--sl-color-white);
+}
+html {
+  caret-color: var(--sl-color-accent);
+  scrollbar-color: var(--sl-color-gray-4) var(--sl-color-black);
+}
+
+/* Social icons (GitHub) in the text grays, so the site mark stays the header's only accent. */
+.social-icons a {
+  color: var(--sl-color-gray-3);
+}
+.social-icons a:hover {
+  color: var(--sl-color-white);
+}
+
+/* Numbered steps (Starlight's <Steps>): plain muted figures instead of outlined circles, so the numbers mark the
+   order without competing with the words. The hairline guide between steps stays; it helps on long steps. */
+.sl-steps > li::before {
+  background: none;
+  box-shadow: none;
+  color: var(--sl-color-gray-3);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Previous / next links: flat, like every other card here (DESIGN.md: shadows only for things that float). */
+.pagination-links a {
+  box-shadow: none;
+}
+
+/* Reading measure: prose stops at about 75 characters a line; code, demos and tables keep the full column.
+   In rem, not ch: ch is the width of "0", which differs a lot between the two styles' fonts. */
+.sl-markdown-content > :is(p, ul, ol, blockquote):not(.not-content) {
+  max-width: 35rem;
+}
+/* Prose wraps so the last line isn't one word on its own. */
+.sl-markdown-content :is(p, li) {
+  text-wrap: pretty;
+}
+/* A muted line of facts under a section, such as size, license and support. */
+.sl-markdown-content .fact-line {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-color-gray-3);
+}
+/* Headings that wrap split into even lines, instead of leaving one word alone (phones especially). */
+.sl-markdown-content :is(h2, h3) {
+  text-wrap: balance;
+}
+/* Framework tabs: 40px touch targets on phones. */
+@media (max-width: 50rem) {
+  starlight-tabs [role="tab"] {
+    min-height: var(--site-control-lg);
+  }
 }
 
 /* Focus: a 2px accent ring with a gap, everywhere. */
@@ -226,15 +435,23 @@ starlight-toc a[aria-current="true"] {
   outline: 2px solid var(--sl-color-accent);
   outline-offset: 2px;
 }
+/* "You should see this": a dashed hairline (it shows a result; it isn't a control, so not Control Edge). */
 .site-result {
   display: flex;
   align-items: center;
   gap: var(--site-space-12);
   padding: var(--site-space-16);
-  border: 1px dashed var(--site-control-border);
+  border: 1px dashed var(--sl-color-hairline);
   border-radius: var(--site-radius);
   font-size: var(--sl-text-sm);
   color: var(--sl-color-gray-3);
+}
+/* A preview of what the reader's own page gets: the loader in the surrounding text color, not the docs' accent. */
+.site-result-live {
+  color: var(--sl-color-white);
+}
+.site-result-live .site-demo {
+  color: inherit;
 }
 .site-seg {
   display: inline-flex;
@@ -251,16 +468,28 @@ starlight-toc a[aria-current="true"] {
   border-radius: var(--site-radius-sm);
   color: var(--sl-color-gray-3);
 }
-/* The chosen option is filled with the text color (inverted), so it stands out at well over 3:1 in both
-   themes; a near-background fill and hairline left only the text weight to show which was chosen. */
+/* The chosen option is filled with the accent, so it stands out at well over 3:1 in every style and mode;
+   a near-background fill and hairline left only the text weight to show which was chosen. */
 .site-seg button[aria-pressed="true"],
 .site-seg button[aria-checked="true"] {
-  background: var(--sl-color-white);
-  color: var(--sl-color-black);
+  background: var(--sl-color-accent);
+  color: var(--site-on-accent);
+  font-weight: 600;
 }
 .site-seg button:focus-visible {
   outline: 2px solid var(--sl-color-accent);
   outline-offset: 1px;
+}
+
+/* Forced colors remove fills, so a chosen segment would look like the rest: mark it with the system's
+   highlight colors instead. It must come after the rule above, which it overrides at equal specificity. */
+@media (forced-colors: active) {
+  .site-seg button[aria-pressed="true"],
+  .site-seg button[aria-checked="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
 }
 
 /* Motion: the site's own transitions follow the same rule the library does. */
@@ -278,6 +507,8 @@ starlight-toc a[aria-current="true"] {
 
 /* Landing page */
 .section-sub {
+  max-width: 46rem;
+  text-wrap: pretty;
   color: var(--sl-color-gray-3);
   margin-top: var(--site-space-4) !important;
   margin-bottom: var(--site-space-24);
@@ -294,7 +525,7 @@ starlight-toc a[aria-current="true"] {
   }
 }
 html[data-has-hero] {
-  --sl-content-width: 67.5rem;
+  --sl-content-width: 72rem;
 }
 
 /* Long lines (the CDN URL, imports) were cut off on phones with no sign there was more: wrap them instead. */

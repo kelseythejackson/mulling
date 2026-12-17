@@ -6,24 +6,19 @@ description: Show a loader that follows what your AI is doing, in a few lines.
 import { Tabs, TabItem, Steps } from '@astrojs/starlight/components';
 import StreamDemo from '../../../components/StreamDemo.astro';
 
+These steps start from an installed Mulling. If you haven't added it yet, start with [Installation](../installation/).
+
 <Steps>
 
 1. **Add a loader** where the answer will appear.
 
    <Tabs syncKey="framework">
    <TabItem label="HTML">
-   No build step needed: paste this into any HTML page.
-
    ```html
-   <script src="https://cdn.jsdelivr.net/npm/mulling@1/dist/mulling.umd.js"></script>
-   <script>Mulling.defineElement();</script>
-
    <mulling-status state="thinking"></mulling-status>
    ```
    </TabItem>
    <TabItem label="JS">
-   After `npm install mulling`, with a bundler such as Vite:
-
    ```js
    import { mount } from 'mulling';
 

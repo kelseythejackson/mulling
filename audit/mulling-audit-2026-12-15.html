@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mulling audit: design, positioning, agent adoption, naming (2026-12-15)</title>
+<style>
+  :root {
+    --ink: #1a1a1a; --muted: #5c5c5c; --rule: #e2e2e2; --well: #f6f6f4;
+    --accent: #3b5bdb; --accent-soft: #eef1fc; --paper: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink: #e6e6e6; --muted: #a3a3a3; --rule: #2c2c2c; --well: #161616;
+      --accent: #8ea2ff; --accent-soft: #1a2145; --paper: #0d0d0d; }
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--paper); }
+  body {
+    margin: 0 auto; max-width: 52rem; padding: 3.5rem 1.5rem 5rem;
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    color: var(--ink); background: var(--paper); overflow-wrap: anywhere;
+  }
+  td, th { overflow-wrap: normal; }
+  header { border-bottom: 1px solid var(--rule); padding-bottom: 1.5rem; margin-bottom: 2rem; }
+  .eyebrow { font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 .5rem; }
+  h1 { font-size: clamp(1.45rem, 3vw, 1.8rem); line-height: 1.2; letter-spacing: -.02em; margin: 0 0 .75rem; }
+  h2 { font-size: 1.45rem; letter-spacing: -.015em; margin: 3rem 0 1rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
+  h3 { font-size: 1.05rem; margin: 1.75rem 0 .5rem; }
+  p, li { max-width: 46rem; }
+  ul, ol { padding-left: 1.3rem; }
+  li { margin: .3rem 0; }
+  a { color: var(--accent); }
+  code { font: .88em "Geist Mono", ui-monospace, monospace; background: var(--well); padding: .1em .35em; border-radius: 4px; }
+  .lede { color: var(--muted); margin: 0; }
+  nav.toc { background: var(--well); border-radius: 10px; padding: 1rem 1.25rem; margin: 0 0 1rem; }
+  nav.toc p { margin: 0 0 .35rem; font-weight: 600; font-size: .9rem; }
+  nav.toc ol { margin: 0; }
+  .callout { background: var(--accent-soft); border: 1px solid var(--accent); padding: .85rem 1.1rem; border-radius: 8px; margin: 1.25rem 0; }
+  .callout p { margin: 0; }
+  .table-wrap { overflow-x: auto; margin: 1rem 0 1.5rem; }
+  table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+  th, td { text-align: left; vertical-align: top; padding: .6rem .7rem; border-bottom: 1px solid var(--rule); }
+  th { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; }
+  td:first-child { font-weight: 600; }
+  ol.plan > li { margin: .6rem 0; }
+  .tag { display: inline-block; font-size: .75rem; color: var(--muted); border: 1px solid var(--rule); border-radius: 999px; padding: 0 .5rem; margin-left: .35rem; }
+  footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: .85rem; }
+  @media print {
+    :root { --ink: #000; --muted: #444; --rule: #ccc; --well: #f3f3f3; --accent: #1f3fb0; --accent-soft: #eef1fc; --paper: #fff; }
+    body { max-width: none; padding: 0; font-size: 11pt; }
+    nav.toc { display: none; }
+    h2 { break-before: page; border-top: none; padding-top: 0; }
+    h2#plan { break-before: page; }
+    table, .callout, li { break-inside: avoid; }
+    a { color: inherit; text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <p class="eyebrow">Product and brand audit · 15 December 2026</p>
+  <h1>Mulling audit: design, positioning, agent adoption, naming</h1>
+  <p class="lede">I based this on the repo as it stands: README, PRODUCT.md, DESIGN.md, the options reference, the loader definitions and the package metadata. I also checked npm for every name candidate. Two facts shape the advice. The library was renamed from <code>thinking-loaders</code> to Mulling a month ago (1.0.0, 2026-11-17). And PRODUCT.md says there are no adopters or download figures yet. So the advice below is about where to put effort next, not about fixing something that's broken.</p>
+</header>
+
+<nav class="toc" aria-label="Contents">
+  <p>Contents</p>
+  <ol>
+    <li><a href="#design">Visual design iteration</a></li>
+    <li><a href="#positioning">Positioning and marketing scope</a></li>
+    <li><a href="#agents">Integration with agents and AI tools</a></li>
+    <li><a href="#naming">Naming</a></li>
+    <li><a href="#plan">Prioritized action plan</a></li>
+  </ol>
+</nav>
+
+<!-- 1 -->
+<h2 id="design">1. Visual design iteration</h2>
+
+<h3>What's working</h3>
+<ul>
+  <li><strong>Each stage gets its own loader.</strong> Thinking, searching, writing, done and error each map to a loader, and the loader cross-fades when the state changes. Most loader libraries don't do this.</li>
+  <li><strong>The defaults suit chat.</strong> It's 20 px and uses <code>currentColor</code>, so it sits inline next to text and picks up the surrounding theme with no setup.</li>
+  <li><strong>Accessibility is better than in competing libraries.</strong> There's one shared announcer per page, a calm version of every loader for reduced motion, forced-colors support, a pause control, and frame-rate caps at small sizes.</li>
+</ul>
+
+<h3>Gaps</h3>
+<ul>
+  <li><strong>The state words can't be seen.</strong> <code>labels</code> only go to screen readers. Major AI products show the stage as text (“Searching the web…”), and that text tells people more than the animation does. Today, sighted users have to work out the stage from motion alone.</li>
+  <li><strong>Nothing changes as the wait gets longer.</strong> The motion at 2 seconds is the same as at 40 seconds. Long agent runs are where people start to worry, and the loader has nothing to say to them.</li>
+  <li><strong>The state list stops at chat.</strong> Agent products also need <em>waiting on you</em> (an approval or input), <em>using a tool</em> (separate from searching), <em>queued</em>, and <em>stopped/cancelled</em>. Without them, developers either misuse <code>thinking</code> or drop the library.</li>
+  <li><strong>Twelve loaders is a lot to choose from.</strong> The default mapping (breath, murmur, tide) solves this for developers. The gallery still shows all twelve as equal choices, which can stall a designer.</li>
+  <li><strong>There's no dense or mobile preset.</strong> At 20 px the canvas loaders are capped at 30 fps, which is good. But no doc covers 14–16 px use in a dashboard table row, or haptics and battery on mobile.</li>
+</ul>
+
+<h3>Directions to test</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Direction</th><th>What it is</th><th>Tradeoff</th></tr></thead>
+  <tbody>
+    <tr><td>A. Visible stage label</td><td>An optional text label next to the loader, such as <code>show-label</code>, using the same <code>labels</code> strings, with a quiet text shimmer in the reduced-motion style</td><td>Highest information gain. Adds a layout and typography surface the library has to style neutrally</td></tr>
+    <tr><td>B. Time-aware escalation</td><td>After a set time (for example 8 s and 30 s), the label changes (“Still searching…”) and motion slows instead of speeding up. The new label is announced once</td><td>Directly addresses worry on long waits. Needs careful defaults and must not repeat itself to screen readers</td></tr>
+    <tr><td>C. Agent states</td><td><code>waiting</code> (needs the user), <code>tool</code>, <code>queued</code>, <code>stopped</code></td><td>Opens the agent market. Every new state adds to the stable API and needs a loader plus a calm version</td></tr>
+    <tr><td>D. Stage trail</td><td>A compact row of past stages (✓ searched → ✓ read → writing)</td><td>Strong for agents. Much more UI, so it risks turning into a component kit</td></tr>
+    <tr><td>E. Stream-coupled motion</td><td><code>writing</code> speed follows the token rate, and the loader goes still when the stream stalls</td><td>Truthful, and it signals stalls. Subtle, hard to show off, and adds an API to feed the rate</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="callout"><p><strong>Test first: A + B together.</strong> They're small, they reuse options that already exist (<code>labels</code>), and they address the biggest perception problem: not knowing what's happening or whether anything is still happening. Ship C next as a minor version, since adding states is additive.</p></div>
+
+<h3>How to judge whether a new design is better</h3>
+<ul>
+  <li><strong>Perceived wait.</strong> Participants estimate how long a fixed 12 s wait took. Lower is better (the target is about 10% below the current version).</li>
+  <li><strong>Stage recognition.</strong> People name the stage with the sound off. Target: 80% or more correct for thinking, searching and writing.</li>
+  <li><strong>Worry.</strong> The share of people in a 30 s wait who click “stop” or say they think it's frozen. Lower is better.</li>
+  <li><strong>Reduced-motion parity.</strong> Stage recognition with the calm version is within 10 points of the animated version.</li>
+  <li><strong>Screen-reader noise.</strong> One announcement per real change, and none from escalation more often than every 20 s. The existing browser tests can check this.</li>
+  <li><strong>Performance.</strong> Keep the existing per-entry size budgets, and use no more than about 1% CPU at 20 px on a mid-range phone.</li>
+  <li><strong>Fit in context.</strong> Run screenshot tests in three reference layouts (chat bubble, dashboard table row, mobile composer) in light, dark and forced-colors.</li>
+</ul>
+<p>A cheap way to get the first three: run an unmoderated test with 3 versions, 30–40 people each, and the same scripted wait.</p>
+
+<!-- 2 -->
+<h2 id="positioning">2. Positioning and marketing scope</h2>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th></th><th>Stay AI-focused</th><th>Broaden to loaders in general</th></tr></thead>
+  <tbody>
+    <tr><td>Audience size</td><td>Smaller but growing fast: everyone shipping chat or agent UI</td><td>Much larger in theory: every frontend developer</td></tr>
+    <tr><td>Competition</td><td>Thin and fragmented. Spinners inside AI UI kits (Vercel's AI Elements, assistant-ui, prompt-kit-style kits) are features, not focused libraries</td><td>Saturated: react-spinners, SpinKit, Loaders.css, Lottie, icon-set spinners, CSS-only snippets</td></tr>
+    <tr><td>Search and discovery</td><td>You can win “AI thinking indicator”, “AI loading state” and “streaming status”. LLMs group the library with AI tooling</td><td>“react spinner” is owned by packages with millions of downloads. You'd be result 40</td></tr>
+    <tr><td>Brand risk</td><td>Tied to an AI hype cycle. Mitigated because the core idea (show the stage) outlives the hype</td><td>Loses the one claim that sets it apart. “Accessible spinner” is a feature, not a reason to switch</td></tr>
+    <tr><td>Product fit</td><td>The API (state, announcer, end states) is built around AI stages</td><td>The <code>done</code> and <code>error</code> states and the default labels would feel odd on a file upload</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="callout"><p><strong>Recommendation: stay AI-focused, and frame it as multi-stage waits.</strong> The library's advantage is the state model, and AI is the setting where people most need to see stages. Broadening would put the library into the most crowded category on npm with nothing to win on except accessibility.</p></div>
+
+<h3>Messaging changes</h3>
+<ul>
+  <li><strong>Widen “AI” to “AI and agents” everywhere.</strong> Agents have the longest, most multi-stage waits and the fewest good options.</li>
+  <li><strong>Add one line for secondary use cases</strong>, without changing the headline: “Also works for any wait with stages: imports, builds, deployments.”</li>
+  <li><strong>Lead with a comparison.</strong> Show a generic spinner next to Mulling in the same 10 s wait. That 5-second GIF does more than any copy, and README still has a placeholder where it should go.</li>
+  <li><strong>Keep accessibility as the reason to trust it, not the headline.</strong> PRODUCT.md already says this. The landing page should match.</li>
+  <li><strong>Keep the tagline.</strong> “Show what the AI is working on, not just that it's busy” is clear and accurate.</li>
+</ul>
+
+<!-- 3 -->
+<h2 id="agents">3. Integration with agents and AI tools</h2>
+
+<p>An agent writing a loading state picks whatever it has seen most and whatever needs the least explaining. Right now it has never seen Mulling, so the job is to make Mulling easy to find, easy to paste in, and hard to get wrong.</p>
+
+<p><strong>What you already have that helps:</strong> a single element (<code>&lt;mulling-status state="…"&gt;</code>), one CDN line that needs no build step, options that are identical across mount/React/Vue/attributes, stable docs anchors (<code>#size</code>), and warnings that suggest the correct value (“Did you mean 'thinking'?”). That last one matters: an agent that reads the console can fix its own mistakes.</p>
+
+<p><strong>What's missing:</strong> no <code>llms.txt</code>, no agent-facing instructions file, no MCP or registry entry, and keywords that don't match how agents search.</p>
+
+<h3>Prioritized actions</h3>
+<ol>
+  <li><strong>Publish <code>llms.txt</code> and <code>llms-full.txt</code></strong> at the docs root. Starlight has a community plugin for this. The full file should cover the whole API in one page: install, the 5 states, the options table, and one streaming example each for fetch/SSE, the Vercel AI SDK and the OpenAI/Anthropic SDKs.</li>
+  <li><strong>Write recipes that agents copy whole.</strong> Each docs page should open with one complete, runnable code block, not split snippets. Add recipes named for the task: “Show a thinking state while an AI SDK <code>useChat</code> streams” and “Show tool calls in an agent loop”.</li>
+  <li><strong>Ship a shadcn-compatible registry item</strong> (<code>npx shadcn add …/mulling.json</code>). Coding agents already use this install path heavily for React UI, and it puts Mulling where they look.</li>
+  <li><strong>Add an <code>AGENTS.md</code>-style usage block to the published package</strong>, and point to it from README: when to use it, when not to (under 1 s, known progress, page skeletons), and the state lifecycle. Agents read <code>node_modules/&lt;pkg&gt;/README.md</code>. Keep the README's first 40 lines all about usage, and move “Running locally” to CONTRIBUTING.md.</li>
+  <li><strong>Tune the package metadata.</strong> Add the keywords <code>ai-sdk</code>, <code>chatbot</code>, <code>agent</code>, <code>llm</code>, <code>streaming-ui</code>, <code>loading-state</code> and <code>status-indicator</code>. Change the description to start with the job: “Loading states for AI chat and agents: thinking, searching, writing…”</li>
+  <li><strong>Export a machine-readable manifest.</strong> <code>mulling/manifest.json</code> lists each state, loader, option, its type and its default. Generate it from <code>src/options.ts</code> and the loader definitions, which already carry descriptions and reduced-motion text. Docs, the MCP server and <code>llms.txt</code> all build from this one file.</li>
+  <li><strong>Ship a small MCP server or a skill</strong> (<code>@mulling/mcp</code>). Tools: <code>get_snippet(framework, scenario)</code>, <code>list_loaders()</code>, <code>validate_options(json)</code>. Optional and lower priority than items 1–4, since agents usually get there by search plus the docs anyway.</li>
+  <li><strong>Add a status adapter for streams.</strong> <code>fromStream(response)</code> or <code>useMullingStatus(aiSdkStatus)</code> maps common SDK events (<code>submitted</code>, <code>streaming</code>, tool call, <code>finish</code>, error) to states. This removes the step agents get wrong most often: deciding when to switch states.</li>
+  <li><strong>Get listed</strong> in awesome-AI-UI lists and in the integration or community pages of the AI SDKs.</li>
+</ol>
+
+<div class="callout"><p><strong>An API that works well for agents</strong> (mostly already true; protect it): one obvious entry point per framework, string-literal unions that autocomplete, no required configuration, safe fallbacks plus warnings instead of exceptions, and identical option names across frameworks. Never add an option that means different things in different frameworks.</p></div>
+
+<!-- 4 -->
+<h2 id="naming">4. Naming</h2>
+
+<p>You renamed a month ago, and the old names keep working until 2.0, so another rename has a real cost. <strong>My recommendation is to keep Mulling.</strong> It's short, it's a real word, the npm name is yours, and it fits the “calm” brand. Its weaknesses: it doesn't say “loader” or “AI” when you see it in a dependency list; non-native speakers may not know the word; and it may call up mulled wine. Fix those with the package description and keywords, not a new name.</p>
+
+<p>I checked npm availability against the registry on 15 December 2026. <strong>I did not run trademark searches.</strong> Treat each “concerns” note as a prompt for a USPTO/EUIPO check, not a clearance.</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Name</th><th>npm</th><th>Rationale</th><th>Concerns</th></tr></thead>
+  <tbody>
+    <tr><td>Mulling <span class="tag">keep</span></td><td>Yours</td><td>A calm verb for “thinking it over”. Already shipped</td><td>Meaning isn't obvious at a glance. Mulled-wine association</td></tr>
+    <tr><td>Underway</td><td>Free</td><td>Means “in progress” in plain English. Works for AI and non-AI</td><td>Very common business word, so the trademark space is crowded and search is noisy</td></tr>
+    <tr><td>Thinking Status</td><td>Free (<code>thinking-status</code>)</td><td>Says exactly what it does. Continues from the old name</td><td>Weak as a brand. Hard to own in search</td></tr>
+    <tr><td>Stagehint</td><td>Free</td><td>Says the claim: it hints at the stage</td><td>Made-up compound. Slightly technical</td></tr>
+    <tr><td>Statusmark</td><td>Free</td><td>A mark that shows status. Neutral and sturdy</td><td>Generic. Could be read as a status-page product</td></tr>
+    <tr><td>Nowdoing</td><td>Free</td><td>Reads as “now doing…”, the user's question</td><td>Run-together word. May need a capital D (NowDoing) to read right</td></tr>
+    <tr><td>Thinkline</td><td>Free</td><td>A line or indicator for thinking. Easy to say</td><td>Likely existing businesses with this name. Check</td></tr>
+    <tr><td>Tellstate</td><td>Free</td><td>A verb plus the core idea: tell the state</td><td>A bit awkward aloud. Sounds like an API, not a brand</td></tr>
+    <tr><td>AI Status</td><td>Free (<code>ai-status</code>; unverified that npm will accept it)</td><td>The clearest possible</td><td>npm may reject it as too similar to existing names. Impossible to own in search. Ties the brand to “AI” forever</td></tr>
+    <tr><td>Agent Status</td><td><strong>Taken</strong> (<code>agent-status</code>, active July 2026)</td><td>Fits the agent market</td><td>Package conflict. Would need a scope (<code>@x/agent-status</code>)</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>If a rename ever becomes necessary (for example a trademark challenge), <strong>Underway</strong> is the strongest alternative for clarity and <strong>Stagehint</strong> for being distinctive. Otherwise, don't rename.</p>
+
+<!-- Plan -->
+<h2 id="plan">Prioritized action plan</h2>
+<ol class="plan">
+  <li><strong>Replace the README GIF placeholder</strong> with a generic spinner next to Mulling in the same wait. <span class="tag">Positioning · about half a day of work</span></li>
+  <li><strong>Publish <code>llms.txt</code>/<code>llms-full.txt</code></strong>, and move contributor setup out of the first screen of README. <span class="tag">Agents · low effort</span></li>
+  <li><strong>Update the npm description and keywords</strong> to say “AI chat and agents” and list the AI SDK terms. <span class="tag">Agents and positioning · minutes</span></li>
+  <li><strong>Prototype a visible label and time-aware escalation (directions A + B)</strong>, then test them against the criteria in section 1. <span class="tag">Design · the change most likely to help users</span></li>
+  <li><strong>Ship a shadcn registry item and task-named streaming recipes</strong>, including the Vercel AI SDK and an agent tool-call loop. <span class="tag">Agents</span></li>
+  <li><strong>Add agent states</strong> (<code>waiting</code>, <code>tool</code>, <code>queued</code>, <code>stopped</code>) in a 1.x minor, plus a <code>fromStream</code>/SDK status adapter. <span class="tag">Design and agents</span></li>
+  <li><strong>Generate <code>manifest.json</code> from source</strong>, then build the MCP server or skill on top of it. <span class="tag">Agents · later</span></li>
+  <li><strong>Keep the name Mulling.</strong> Run a trademark search only if you start spending on promotion. <span class="tag">Naming</span></li>
+</ol>
+
+<footer>
+  <p>Mulling 1.0.0 · Audit written 15 December 2026 from the repository at commit 0d54367 plus uncommitted changes. npm name checks were made against registry.npmjs.org on that date. Competitor notes reflect general knowledge of the landscape, not a fresh market survey.</p>
+</footer>
+
+</body>
+</html>

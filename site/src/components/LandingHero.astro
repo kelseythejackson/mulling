@@ -1,127 +1,392 @@
 ---
-// The landing page's hero: one large loader that steps through the AI states once, then waits.
+// The landing page's hero, in both site styles. Both are in the page; theme.css's [data-style] shows one.
+//   Moonwalk: Blink stands on a moon as the mascot, with a speech bubble saying what the AI is doing. The five
+//     states are stops on a trail, and choosing a stop changes the bubble.
+//   Orbit: the current state is the headline. Each state is a ring in a drawing, and the current ring is lit.
+// In both, the state picker is a radio group that steps through thinking → done once (not under reduced motion).
+import { allLoaders } from 'mulling';
 import pkg from '../../../package.json';
-import Loader from './Loader.astro';
 import sizes from '../data/sizes.json';
+import Loader from './Loader.astro';
+
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const snippet = `<script src="https://cdn.jsdelivr.net/npm/mulling@1/dist/mulling.umd.js"></script>
 <script>Mulling.defineElement();</script>
 
 <mulling-status state="thinking"></mulling-status>`;
-const states = [
-  { id: 'thinking', label: 'Thinking', status: 'Thinking about your question' },
-  { id: 'searching', label: 'Searching', status: 'Searching 3 sources' },
-  { id: 'writing', label: 'Writing', status: 'Writing the answer' },
-  { id: 'done', label: 'Done', status: 'Answer ready' },
-  { id: 'error', label: 'Error', status: 'Something went wrong' },
+// Counts and names come from the library, so the copy stays right as loaders are added.
+const numbers = [
+  'zero',
+  'one',
+  'two',
+  'three',
+  'four',
+  'five',
+  'six',
+  'seven',
+  'eight',
+  'nine',
+  'ten',
+  'eleven',
+  'twelve',
+  'thirteen',
+  'fourteen',
+  'fifteen',
+  'sixteen',
 ];
----
-<section class="hero not-content">
-  <div class="copy">
-    <p class="eyebrow"><span class="pill">v{pkg.version}</span> Stable API · {sizes.everything} · no dependencies</p>
-    <h1 id="_top">Show what the AI is working on, not just that it’s busy.</h1>
-    <p class="lede">Thinking, searching, writing, done. Each step has its own loader, and screen readers hear every change once.</p>
-    <div class="cta">
-      <a class="btn primary" href={`${base}/start/quick-start/`}>Get started</a>
-      <span class="install"><code>&lt;script src="…/mulling@1"&gt;</code><button type="button" class="copy-btn" data-copy={snippet} title="Copies the script tags and an example element, ready to paste into any HTML page">Copy snippet</button></span>
-      <a class="alt" href={`${base}/start/installation/#use-a-package-manager`}>or <code>npm i mulling</code></a>
-    </div>
-  </div>
+const count = numbers[allLoaders.length] ?? String(allLoaders.length);
+const Count = count[0].toUpperCase() + count.slice(1);
+const names = allLoaders.map((l) => l.name).join(', ');
+const meta = `Version ${pkg.version}. All ${count} loaders are ${sizes.everything} gzipped, with no dependencies.`;
 
-  <div class="stage site-card" data-stage>
-    <div class="view">
-      <span class="tag" data-stage-tag>96px · thinking</span>
-      <Loader state="thinking" size={96} />
-    </div>
-    <div class="bar">
-      <div class="site-seg" role="radiogroup" aria-label="AI state" data-state-group>
-        {states.map((s, i) => <button type="button" role="radio" data-state={s.id} data-status={s.status} aria-checked={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{s.label}</button>)}
+const states = [
+  { id: 'thinking', label: 'Thinking', status: 'Thinking about your question', when: 'Before the first word arrives.', time: 't+0.0s' },
+  { id: 'searching', label: 'Searching', status: 'Searching 14 sources', when: 'While it reads sources or calls tools.', time: 't+1.4s' },
+  { id: 'writing', label: 'Writing', status: 'Writing the answer', when: 'As the answer streams in.', time: 't+3.0s' },
+  { id: 'done', label: 'Done', status: 'Answer ready', when: 'Drawn once, then holds still.', time: 't+6.2s' },
+  { id: 'error', label: 'Error', status: 'Something went wrong', when: 'Spoken straight away, so nobody waits.', time: 'any time' },
+];
+
+// ---- Moonwalk scene: drawn once at build time, from a fixed seed, so it's the same on every load ----
+let seed = 7;
+const rnd = () => {
+  seed = (seed * 16807) % 2147483647;
+  return seed / 2147483647;
+};
+const stars = Array.from({ length: 64 }, () => ({
+  x: (rnd() * 500).toFixed(1),
+  y: (rnd() * 430).toFixed(1),
+  r: (0.8 + rnd() * 1.5).toFixed(1),
+  coral: rnd() > 0.62,
+  o: (0.35 + rnd() * 0.5).toFixed(2),
+}));
+const dots: { x: number; y: number; r: string }[] = [];
+for (let gy = 0; gy < 260; gy += 9) {
+  for (let gx = (gy / 9) % 2 ? 4.5 : 0; gx < 400; gx += 9) {
+    let v = 0;
+    for (const [cx, cy, rad] of [
+      [140, 140, 120],
+      [260, 100, 100],
+      [320, 170, 80],
+    ])
+      v = Math.max(v, 1 - Math.hypot(gx - cx, (gy - cy) * 1.25) / rad);
+    v += (rnd() - 0.5) * 0.35;
+    if (v * 3.3 > 0.6) dots.push({ x: gx, y: gy, r: (v * 3.3).toFixed(2) });
+  }
+}
+// The trail: a dashed line through the five stops, which sit at slightly different heights.
+const lift = [18, -6, 34, 6, -18];
+const pts = lift.map((l, i) => [100 + i * 200, 44 + 22 + l]); // disc center: 44px radius, below 22px of top padding
+let trail = `M0 ${pts[0][1] + 24}`;
+const all = [[0, pts[0][1] + 24], ...pts, [1000, pts[4][1] - 20]];
+for (let i = 0; i < all.length - 1; i++) {
+  const [x0, y0] = all[Math.max(0, i - 1)];
+  const [x1, y1] = all[i];
+  const [x2, y2] = all[i + 1];
+  const [x3, y3] = all[Math.min(all.length - 1, i + 2)];
+  trail += ` C${(x1 + (x2 - x0) / 6).toFixed(1)} ${(y1 + (y2 - y0) / 6).toFixed(1)} ${(x2 - (x3 - x1) / 6).toFixed(1)} ${(y2 - (y3 - y1) / 6).toFixed(1)} ${x2} ${y2}`;
+}
+
+// ---- Orbit drawing: rings that all touch at one point on the left, one ring per state ----
+const P = 8; // the shared point, in a 400 × 400 drawing
+const rings = [
+  { r: 40, angle: -95 },
+  { r: 78, angle: -62 },
+  { r: 116, angle: -30 },
+  { r: 154, angle: 28 },
+  { r: 192, angle: 60 },
+].map((ring, i) => {
+  const a = (ring.angle * Math.PI) / 180;
+  return { ...ring, state: states[i], x: P + ring.r + ring.r * Math.cos(a), y: 200 + ring.r * Math.sin(a) };
+});
+---
+<div id="_top" class="hero not-content">
+  <!-- ================= Moonwalk ================= -->
+  <section class="mw" data-stage aria-labelledby="mw-title">
+    <div class="mw-top">
+      <div class="mw-copy">
+        <h1 id="mw-title">Show what the AI is doing.</h1>
+        <p class="lede">Thinking, searching, writing, done. {Count} small loaders that say which: out loud for screen readers, and still for anyone who turns motion off.</p>
+        <div class="cta">
+          <button type="button" class="btn primary" data-copy={snippet}>Copy the script tag</button>
+          <a class="link" href={`${base}/start/quick-start/`}>Read the quick start</a>
+        </div>
+        <p class="meta">{meta}</p>
       </div>
-      <p class="status"><Loader state="thinking" size={16} /><span data-stage-status>{states[0].status}</span></p>
+
+      <div class="mw-scene" aria-hidden="true">
+        <svg class="stars" viewBox="0 0 500 430" preserveAspectRatio="xMidYMid slice">
+          {stars.map((s) => <circle cx={s.x} cy={s.y} r={s.r} class={s.coral ? 'coral' : 'pale'} opacity={s.o} />)}
+        </svg>
+        <svg class="halftone" viewBox="0 0 400 260">{dots.map((d) => <circle cx={d.x} cy={d.y} r={d.r} />)}</svg>
+        <svg class="planet" viewBox="0 0 128 128">
+          <circle cx="64" cy="64" r="62" class="fill-coral" />
+          <path d="M18 44c14-6 26 4 40-2s24-8 44 2M10 70c18-4 30 6 48 0s30-6 58 0M22 96c16-6 28 2 44-2s22-6 38 0" class="line" />
+        </svg>
+        <svg class="ringed" viewBox="0 0 96 48">
+          <circle cx="48" cy="24" r="16" class="fill-moon" />
+          <ellipse cx="48" cy="26" rx="44" ry="7" class="ring" />
+          <path d="M32 24a16 16 0 0 0 32 0" class="fill-moon" />
+        </svg>
+        <div class="moon">
+          <svg class="craters" viewBox="0 0 600 120" preserveAspectRatio="none">
+            <ellipse cx="90" cy="70" rx="34" ry="7" /><ellipse cx="250" cy="40" rx="22" ry="5" />
+            <ellipse cx="370" cy="88" rx="44" ry="9" /><ellipse cx="480" cy="46" rx="18" ry="4" />
+            <ellipse cx="180" cy="104" rx="16" ry="4" />
+          </svg>
+        </div>
+        <span class="shadow"></span>
+        <p class="bubble"><Loader state="thinking" size={18} live /><span data-stage-status>{states[0].status}</span></p>
+        <div class="mascot"><Loader type="blink" size={200} /></div>
+      </div>
     </div>
-  </div>
-</section>
+
+    <div class="mw-trail">
+      <h2>Five states, one tag.</h2>
+      <p class="sub">Set the state as the AI works. The loader cross-fades between them, and screen readers hear each change once. Choose a stop to see it.</p>
+      <div class="stops" role="radiogroup" aria-label="AI state" data-state-group>
+        <svg class="path" viewBox="0 0 1000 140" preserveAspectRatio="none" aria-hidden="true"><path d={trail} vector-effect="non-scaling-stroke" /></svg>
+        {states.map((s, i) => (
+          <button type="button" role="radio" class="stop" data-state={s.id} data-status={s.status} aria-checked={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} style={`--lift:${lift[i]}px`}>
+            <span class="disc"><Loader state={s.id} size={38} /></span>
+            <span class="name">{s.label}</span>
+            <span class="when">{s.when}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Orbit ================= -->
+  <section class="ob" data-stage aria-labelledby="ob-title" data-current="thinking">
+    <div class="ob-top">
+      <div class="ob-copy">
+        <div class="ob-states" role="radiogroup" aria-label="AI state" data-state-group>
+          {states.map((s, i) => (
+            <button type="button" role="radio" data-state={s.id} data-status={s.status} aria-checked={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{s.label}.</button>
+          ))}
+        </div>
+        <h1 id="ob-title">A loader that names the state your AI is in, and moves on when it does.</h1>
+        <p class="lede">Screen readers hear each change once. People who turn motion off see a still pose.</p>
+        <div class="cta">
+          <button type="button" class="btn primary" data-copy={snippet}>Copy the script tag</button>
+          <a class="btn secondary" href={`${base}/start/quick-start/`}>Read the quick start</a>
+        </div>
+      </div>
+
+      <figure class="ob-drawing">
+        <p class="now"><Loader state="thinking" size={16} live /><code>state="<span data-stage-state>thinking</span>"</code></p>
+        <svg viewBox="0 0 400 400" aria-hidden="true">
+          <line x1={P} y1="200" x2="400" y2="200" class="axis" />
+          {rings.map((g, i) => <circle cx={P + g.r} cy="200" r={g.r} class="ring" data-ring={g.state.id} data-lit={i === 0 ? '' : undefined} />)}
+          <circle cx={P} cy="200" r="3.5" class="origin" />
+        </svg>
+        {rings.map((g, i) => (
+          <div class="body" data-ring={g.state.id} data-lit={i === 0 ? '' : undefined} style={`left:${g.x / 4}%;top:${g.y / 4}%`} aria-hidden="true">
+            <span class="disc"><Loader state={g.state.id} size={22} /></span>
+            <span class="note"><span class="n">{g.state.label}</span><span class="t">{g.state.time}</span></span>
+          </div>
+        ))}
+        <figcaption>Each ring is a state. The loader moves out a ring when you set the next one.</figcaption>
+      </figure>
+    </div>
+
+    <div class="ob-spec">
+      <div>
+        <h2>Two lines to start.</h2>
+        <div class="snippet">
+          <pre><code>{snippet}</code></pre>
+          <button type="button" class="copy" data-copy={snippet} aria-label="Copy the script tag snippet">Copy</button>
+        </div>
+      </div>
+      <div>
+        <h2>What you get</h2>
+        <dl>
+          <div><dt>Loaders</dt><dd>{names}</dd></div>
+          <div><dt>Size</dt><dd>{sizes.everything} gzipped, all {count}</dd></div>
+          <div><dt>Dependencies</dt><dd>None</dd></div>
+          <div><dt>Reduced motion</dt><dd>Each loader holds a still pose</dd></div>
+          <div><dt>Screen readers</dt><dd>Hear each state change once</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+</div>
 
 <style>
-  .hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: var(--site-space-64); align-items: center; padding: var(--site-space-72) 0 var(--site-space-64); }
-  .eyebrow { display: flex; gap: var(--site-space-8); align-items: center; font-size: var(--sl-text-xs); color: var(--sl-color-gray-3); }
-  .pill { border: 1px solid var(--site-control-border); border-radius: var(--site-radius-full); padding: var(--site-space-2) var(--site-space-8); color: var(--sl-color-white); }
-  h1 { font-size: clamp(2.4rem, 5vw, 3.6rem); line-height: 1.04; letter-spacing: -.04em; font-weight: 600; color: var(--sl-color-white); margin: var(--site-space-16) 0; }
-  .lede { font-size: var(--sl-text-lg); color: var(--sl-color-gray-3); max-width: 31rem; }
-  .cta { display: flex; flex-wrap: wrap; gap: var(--site-space-12); margin-top: var(--site-space-32); align-items: center; }
-  .btn { display: inline-flex; align-items: center; height: var(--site-control-lg); padding: 0 var(--site-space-16); border-radius: var(--site-radius-md); font-weight: 500; font-size: var(--sl-text-sm); text-decoration: none; }
-  .btn.primary { background: var(--sl-color-white); color: var(--sl-color-black); }
-  .btn.primary:hover { opacity: .88; }
-  .install { display: inline-flex; align-items: center; gap: var(--site-space-12); height: var(--site-control-lg); padding: 0 var(--site-space-6) 0 var(--site-space-16); border: 1px solid var(--site-control-border); border-radius: var(--site-radius-md); background: var(--sl-color-gray-6); }
-  .install code { font-family: var(--__sl-font-mono); font-size: var(--sl-text-xs); color: var(--sl-color-white); }
-  .alt { font-size: var(--sl-text-xs); color: var(--sl-color-gray-3); text-decoration: underline; text-underline-offset: 3px; }
-  .alt:hover { color: var(--sl-color-white); }
-  .alt code { font-family: var(--__sl-font-mono); font-size: inherit; background: none; padding: 0; }
-  .copy-btn { all: unset; cursor: pointer; font-size: var(--sl-text-xs); color: var(--sl-color-gray-3); padding: var(--site-space-4) var(--site-space-8); border-radius: var(--site-radius-sm); }
-  .copy-btn:hover { color: var(--sl-color-white); background: var(--sl-color-black); }
-  .copy-btn:focus-visible { outline: 2px solid var(--sl-color-accent); }
-  .stage { overflow: hidden; background: var(--sl-color-gray-6); }
-  .view { position: relative; height: 18rem; display: grid; place-items: center; color: var(--sl-color-accent);
-    background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--sl-color-accent) 8%, transparent), transparent 60%); }
-  .tag { position: absolute; left: var(--site-space-16); top: var(--site-space-12); font-family: var(--__sl-font-mono); font-size: var(--sl-text-2xs); color: var(--sl-color-gray-3); }
-  .bar { display: flex; flex-wrap: wrap; gap: var(--site-space-12); align-items: center; justify-content: space-between; padding: var(--site-space-12) var(--site-space-16); border-top: 1px solid var(--sl-color-hairline); background: var(--sl-color-black); }
-  .status { display: flex; align-items: center; gap: var(--site-space-8); font-size: var(--sl-text-xs); margin: 0; color: var(--sl-color-gray-3); }
-  .status :global(mulling-status) { color: var(--sl-color-accent); }
-  /* Narrow phones: the five states wrap instead of running off the card. */
-  .bar .site-seg { flex-wrap: wrap; }
-  @media (max-width: 56rem) { .hero { grid-template-columns: 1fr; gap: var(--site-space-40); padding-top: var(--site-space-40); } }
+  /* Only the reader's style is shown. */
+  :global(:root[data-style='orbit']) .mw,
+  :global(:root:not([data-style='orbit'])) .ob { display: none; }
+
+  .hero { padding-bottom: 1rem; }
+  h1, h2 { color: var(--sl-color-white); font-family: var(--site-font-display); }
+  .lede { color: var(--sl-color-gray-3); }
+  .meta { font-size: var(--sl-text-xs); color: var(--sl-color-gray-3); margin: 1.5rem 0 0; }
+  .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-top: 2rem; }
+  .btn { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; height: 3rem; padding: 0 1.6rem; border-radius: 999px; font-weight: 700; font-size: var(--sl-text-base); text-decoration: none; }
+  .btn.primary { background: var(--sl-color-accent); color: var(--site-on-accent); }
+  .btn.primary:hover { filter: brightness(1.06); }
+  .btn:focus-visible, .link:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: 3px; }
+
+  /* ===================== Moonwalk ===================== */
+  .mw-top { display: grid; grid-template-columns: 1fr 1.05fr; gap: 2rem; align-items: center; padding-top: 3rem; }
+  .mw h1 { font-size: clamp(3rem, 6.4vw, 5.6rem); line-height: 0.92; letter-spacing: -0.045em; font-weight: 800; margin: 0 0 1.5rem; font-variation-settings: 'opsz' 96; }
+  .mw .lede { font-size: var(--sl-text-lg); max-width: 30rem; line-height: 1.55; color: var(--sl-color-gray-2); }
+  .link { color: var(--sl-color-white); font-weight: 700; text-decoration: underline; text-underline-offset: 0.25em; text-decoration-thickness: 2px; }
+  .link:hover { color: var(--sl-color-accent-high); }
+
+  .mw-scene { position: relative; aspect-ratio: 500 / 430; overflow: hidden; }
+  .mw-scene > * { position: absolute; }
+  .stars { inset: 0; width: 100%; height: 100%; }
+  .stars .pale { fill: var(--mw-star); }
+  .stars .coral { fill: var(--sl-color-accent); }
+  .halftone { left: 6%; top: 10%; width: 78%; fill: var(--mw-half); opacity: 0.6; }
+  .planet { right: 5%; top: 3%; width: 15%; }
+  .fill-coral { fill: var(--sl-color-accent); }
+  .fill-moon { fill: var(--mw-moon); }
+  .line { fill: none; stroke: var(--sl-color-black); stroke-width: 4; stroke-linecap: round; }
+  .ringed { right: 1%; top: 42%; width: 13%; }
+  .ring { fill: none; stroke: var(--sl-color-accent); stroke-width: 3; }
+  .moon { left: 0; right: 0; top: 72%; aspect-ratio: 2.1; border-radius: 50%; background: var(--mw-moon); }
+  .craters { position: absolute; left: 8%; top: 6%; width: 84%; height: 30%; fill: none; stroke: var(--mw-crater); stroke-width: 3; }
+  .shadow { left: 50%; top: calc(72% + 2px); width: 36%; height: 5%; translate: -50% 0; border-radius: 50%; background: var(--mw-crater); opacity: 0.25; }
+  .mascot { left: 50%; bottom: calc(28% - 30px); translate: -50% 0; color: var(--sl-color-accent); --mulling-eye: var(--sl-color-black); line-height: 0; }
+  .bubble { right: 3%; top: 27%; margin: 0; display: flex; align-items: center; gap: 0.55rem; padding: 0.55rem 1.1rem 0.55rem 0.8rem; border-radius: 999px; border: 2px solid var(--sl-color-accent); background: var(--site-band); color: var(--sl-color-white); font-size: var(--sl-text-sm); font-weight: 600; white-space: nowrap; }
+  .bubble :global(mulling-status) { color: var(--sl-color-accent); }
+
+  /* The trail: a full-width band, without a scrollbar (box-shadow and clip-path paint past the content box). */
+  .mw-trail { position: relative; background: var(--site-band); box-shadow: 0 0 0 100vmax var(--site-band); clip-path: inset(0 -100vmax); padding: 4rem 0 4.5rem; }
+  .mw-trail h2 { font-size: clamp(2rem, 4vw, 3.25rem); font-weight: 800; letter-spacing: -0.04em; line-height: 1; margin: 0; }
+  .mw-trail .sub { color: var(--sl-color-gray-3); max-width: 36rem; margin: 1rem 0 2.5rem; }
+  .stops { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); }
+  .stops .path { position: absolute; left: 0; top: 0; width: 100%; height: 140px; overflow: visible; }
+  .stops .path path { fill: none; stroke: var(--sl-color-accent); stroke-width: 3; stroke-dasharray: 2 12; stroke-linecap: round; }
+  .stop { all: unset; box-sizing: border-box; cursor: pointer; position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.35rem; padding: 22px 0.75rem 0.5rem; translate: 0 var(--lift); border-radius: var(--site-radius); }
+  .disc { display: grid; place-items: center; width: 88px; height: 88px; border-radius: 50%; border: 3px solid var(--sl-color-accent); background: var(--sl-color-black); color: var(--sl-color-gray-1); margin-bottom: 0.5rem; transition: background-color 0.2s ease, color 0.2s ease, scale 0.2s ease; }
+  .stop:hover .disc { scale: 1.05; }
+  /* The loaders take the disc's color, not the site-wide demo color. */
+  .disc :global(mulling-status) { color: inherit; }
+  .stop[aria-checked='true'] .disc { background: var(--sl-color-accent); color: var(--site-on-accent); }
+  .stop .name { font-family: var(--site-font-display); font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; color: var(--sl-color-white); }
+  .stop .when { font-size: var(--sl-text-sm); color: var(--sl-color-gray-3); max-width: 12rem; line-height: 1.45; }
+  .stop:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: 2px; }
+
+  @media (max-width: 56rem) {
+    .mw-top { grid-template-columns: 1fr; padding-top: 1.5rem; gap: 1rem; }
+    .mw-scene { margin-inline: -1rem; }
+    .mascot { scale: 0.72; transform-origin: 50% 100%; bottom: calc(28% - 22px); }
+    .bubble { font-size: var(--sl-text-xs); top: 22%; right: 2%; }
+    .stops { grid-template-columns: 1fr; gap: 0.25rem; }
+    .stops .path { display: none; }
+    /* One stop per row, with the dashed trail running down through the discs. */
+    .stops::before { content: ''; position: absolute; left: 36px; top: 2.5rem; bottom: 2.5rem; border-left: 3px dotted var(--sl-color-accent); }
+    .stop { translate: none; flex-direction: row; flex-wrap: wrap; align-items: center; text-align: start; padding: 0.5rem 0; column-gap: 1rem; }
+    .disc { width: 72px; height: 72px; margin: 0; flex: none; }
+    .stop .name { flex: 1; }
+    .stop .when { flex-basis: 100%; padding-left: calc(72px + 1rem); margin-top: -1.9rem; max-width: none; }
+  }
+
+  /* ===================== Orbit ===================== */
+  .ob-top { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; padding: 3.5rem 0 3rem; }
+  .ob-copy { position: relative; z-index: 1; }
+  .ob-states { display: flex; flex-direction: column; align-items: flex-start; margin-bottom: 2.5rem; }
+  .ob-states button { all: unset; cursor: pointer; font-family: var(--site-font-display); font-weight: 300; font-size: clamp(1.6rem, 3.2vw, 2.6rem); line-height: 1.12; letter-spacing: -0.04em; color: var(--ob-dim); white-space: nowrap; border-radius: 4px; }
+  .ob-states button:hover { color: var(--sl-color-gray-2); }
+  .ob-states button[aria-checked='true'] { color: var(--sl-color-white); font-size: clamp(2.6rem, 10vw, 7.25rem); line-height: 1.02; letter-spacing: -0.055em; margin: 0 0 0.3rem -0.04em; }
+  .ob-states button:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: 4px; }
+  .ob h1 { font-family: var(--sl-font); font-size: var(--sl-text-xl); font-weight: 500; letter-spacing: 0; line-height: 1.4; max-width: 30rem; margin: 0; }
+  .ob .lede { max-width: 30rem; margin: 0.75rem 0 0; }
+  .ob .btn { height: 2.75rem; font-weight: 600; font-size: var(--sl-text-sm); padding: 0 1.4rem; }
+  .ob .btn.primary { background: var(--sl-color-white); color: var(--sl-color-black); }
+  .ob .btn.secondary { border: 1px solid var(--ob-ring); color: var(--sl-color-white); }
+  .ob .btn.secondary:hover { border-color: var(--sl-color-white); }
+
+  .ob-drawing { position: relative; margin: 0; align-self: end; aspect-ratio: 1; max-width: 34rem; width: 100%; justify-self: end; margin-top: 6rem; }
+  .ob-drawing svg { width: 100%; height: 100%; overflow: visible; }
+  .axis { stroke: var(--sl-color-hairline); }
+  .ob-drawing .ring { fill: none; stroke: var(--ob-ring); stroke-width: 1; stroke-dasharray: 3 6; vector-effect: non-scaling-stroke; }
+  .origin { fill: var(--sl-color-accent); }
+  .now { position: absolute; left: 0; top: -3rem; margin: 0; display: flex; align-items: center; gap: 0.5rem; color: var(--sl-color-gray-3); }
+  .now :global(mulling-status) { color: var(--sl-color-accent); }
+  .now code { font-family: var(--sl-font-mono); font-size: var(--sl-text-xs); background: none; padding: 0; color: var(--sl-color-gray-3); }
+  .body { position: absolute; translate: -50% -50%; display: flex; align-items: center; gap: 0.6rem; }
+  .body .disc { width: 42px; height: 42px; border: 1px solid var(--ob-ring); background: var(--sl-color-black); color: var(--sl-color-gray-1); margin: 0; }
+  .body .note { position: absolute; left: calc(100% - 42px + 42px + 0.6rem); display: flex; flex-direction: column; line-height: 1.25; white-space: nowrap; }
+  .body .n { font-size: var(--sl-text-sm); font-weight: 500; color: var(--sl-color-gray-2); }
+  .body .t { font-family: var(--sl-font-mono); font-size: var(--sl-text-2xs); color: var(--sl-color-gray-3); }
+  figcaption { position: absolute; left: 0; bottom: -2.5rem; font-family: var(--sl-font-mono); font-size: var(--sl-text-2xs); color: var(--sl-color-gray-3); max-width: 22rem; }
+  /* The current state's ring and body are lit (the script moves data-lit). */
+  .ob-drawing .ring[data-lit] { stroke: var(--sl-color-accent); stroke-dasharray: none; stroke-width: 1.6; }
+  .body[data-lit] .disc { border-color: var(--sl-color-accent); color: var(--sl-color-accent); }
+  .body[data-lit] .n { color: var(--sl-color-accent-high); }
+
+  .ob-spec { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem; padding: 3rem 0 1rem; border-top: 1px solid var(--sl-color-hairline); margin-top: 2rem; }
+  .ob-spec h2 { font-size: var(--sl-text-h3); font-weight: 300; letter-spacing: -0.03em; margin: 0 0 1.25rem; }
+  .snippet { position: relative; border: 1px solid var(--sl-color-hairline); border-radius: var(--site-radius); background: var(--site-code-bg); }
+  .snippet pre { margin: 0; padding: 1.1rem 1.25rem; overflow-x: auto; font-family: var(--sl-font-mono); font-size: var(--sl-text-xs); line-height: 1.75; color: var(--sl-color-gray-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .snippet .copy { all: unset; cursor: pointer; position: absolute; right: 0.6rem; top: 0.6rem; font-size: var(--sl-text-xs); color: var(--sl-color-gray-3); padding: 2px 10px; border-radius: 999px; border: 1px solid var(--sl-color-hairline); background: var(--site-code-bg); }
+  .snippet .copy:hover { color: var(--sl-color-white); }
+  .snippet .copy:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: 1px; }
+  dl { margin: 0; }
+  dl div { display: grid; grid-template-columns: 10rem 1fr; gap: 1rem; padding: 0.8rem 0; border-bottom: 1px solid var(--sl-color-hairline); font-size: var(--sl-text-sm); }
+  dt { color: var(--sl-color-gray-3); }
+  dd { margin: 0; color: var(--sl-color-white); font-weight: 500; }
+
+  @media (max-width: 56rem) {
+    .ob-top { grid-template-columns: minmax(0, 1fr); padding-top: 2rem; }
+    .ob-drawing { margin: 4rem 0 3rem; justify-self: center; max-width: 26rem; }
+    .ob-spec { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
+    dl div { grid-template-columns: 1fr; gap: 0.15rem; }
+  }
+  @media (max-width: 30rem) {
+    /* Too tight for every label: only the lit ring keeps its name (the headline above names the state too). */
+    .body .note { display: none; }
+    .body[data-lit] .note { display: flex; }
+    .body .disc { width: 34px; height: 34px; }
+    .body .note { left: calc(100% + 0.4rem); }
+    .body .n { font-size: var(--sl-text-xs); }
+  }
 </style>
 
 <script>
   import { copyText } from '../scripts/copy.ts';
-  import { PAUSE_EVENT } from '../scripts/loaders.ts';
+  import { sitePaused } from '../scripts/loaders.ts';
   import { radioGroup } from '../scripts/radio.ts';
 
   for (const b of document.querySelectorAll<HTMLButtonElement>('.hero [data-copy]')) b.addEventListener('click', () => copyText(b, b.dataset.copy ?? ''));
 
-  const stage = document.querySelector<HTMLElement>('[data-stage]');
-  if (stage) {
-    const buttons = [...stage.querySelectorAll<HTMLButtonElement>('[data-state]')];
-    const loaders = stage.querySelectorAll('mulling-status');
-    const tag = stage.querySelector('[data-stage-tag]')!;
-    const status = stage.querySelector('[data-stage-status]')!;
+  // Both styles' heroes are in the page, so each runs on its own; only the visible one is seen.
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || sitePaused();
+  for (const stage of document.querySelectorAll<HTMLElement>('.hero [data-stage]')) {
+    const buttons = [...stage.querySelectorAll<HTMLButtonElement>('[data-state-group] [role=radio]')];
+    const live = stage.querySelectorAll('[data-live]');
+    const status = stage.querySelector('[data-stage-status]');
+    const code = stage.querySelector('[data-stage-state]');
     const show = (b: HTMLButtonElement) => {
       group.check(b);
-      for (const l of loaders) l.setAttribute('state', b.dataset.state!);
-      tag.textContent = `96px · ${b.dataset.state}`;
-      status.textContent = b.dataset.status!;
+      const state = b.dataset.state!;
+      for (const l of live) l.setAttribute('state', state);
+      if (status) status.textContent = b.dataset.status!;
+      if (code) code.textContent = state;
+      stage.dataset.current = state;
+      for (const r of stage.querySelectorAll('[data-ring]')) r.toggleAttribute('data-lit', r.getAttribute('data-ring') === state);
     };
     let timer: ReturnType<typeof setTimeout> | undefined;
-    let picked = false; // once the visitor picks a state, autoplay stays off
     const group = radioGroup(stage.querySelector<HTMLElement>('[data-state-group]')!, (b) => {
-      picked = true;
       clearTimeout(timer);
       show(b);
     });
 
-    // Plays thinking → searching → writing → done, rests on done, then starts again, so the hero is still
-    // moving whenever someone looks at it. Stops for good when the visitor picks a state, and never runs
-    // under reduced motion or while motion is paused (checked on every step, and when the pause changes).
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    const STEP = 2200;
-    const REST = 4000;
-    // The page attribute, not storage: it's right even where storage is blocked.
-    const paused = () => document.documentElement.hasAttribute('data-loaders-paused');
-    let i = 0;
-    const step = () => {
-      if (reduced.matches || paused()) return;
-      i = (i + 1) % 4;
-      show(buttons[i]);
-      timer = setTimeout(step, i === 3 ? REST : STEP);
-    };
-    const start = () => {
-      clearTimeout(timer);
-      if (!reduced.matches && !paused()) timer = setTimeout(step, STEP);
-    };
-    document.addEventListener(PAUSE_EVENT, (e) => {
-      clearTimeout(timer);
-      if (!(e as CustomEvent<boolean>).detail && !picked) start();
-    });
-    start();
+    // Plays through thinking → done once, then waits. Not under reduced motion, or when animations are paused.
+    if (!calm) {
+      let i = 0;
+      const step = () => {
+        i += 1;
+        if (i > 3) return;
+        show(buttons[i]);
+        timer = setTimeout(step, 2200);
+      };
+      timer = setTimeout(step, 2200);
+    }
   }
 </script>

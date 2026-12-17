@@ -1,5 +1,6 @@
 ---
 import Default from '@astrojs/starlight/components/ThemeSelect.astro';
+import StyleSelect from './StyleSelect.astro';
 ---
 <!-- One site-wide control. Its text says what pressing it will do, so it needs no icon to decode. -->
 <button type="button" class="pause-all" data-pause-all>
@@ -7,6 +8,7 @@ import Default from '@astrojs/starlight/components/ThemeSelect.astro';
   <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" class="i-play"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5Z"/></svg>
   <span data-pause-text>Pause motion</span>
 </button>
+<StyleSelect />
 <Default />
 
 <style>
@@ -17,6 +19,10 @@ import Default from '@astrojs/starlight/components/ThemeSelect.astro';
     align-items: center;
     gap: var(--site-space-6);
     height: var(--site-control-md);
+    /* Wide enough for "Resume motion" too, so the header doesn't shift when the label changes. */
+    min-inline-size: 9rem;
+    justify-content: center;
+    box-sizing: border-box;
     padding: 0 var(--site-space-12);
     border-radius: var(--site-radius-md);
     font-size: var(--sl-text-xs);

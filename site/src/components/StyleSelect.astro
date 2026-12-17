@@ -1,0 +1,48 @@
+---
+// Switches the whole site between its two styles. Same control as Starlight's light/dark switcher, so the
+// two sit together and work the same way. The choice is kept in localStorage; the head script in
+// astro.config.mjs applies it before the page paints.
+import Select from '@astrojs/starlight/components/Select.astro';
+---
+<mulling-style-select>
+  <Select
+    icon="star"
+    label="Site style"
+    options={[
+      { label: 'Moonwalk', value: 'moonwalk', selected: true },
+      { label: 'Orbit', value: 'orbit', selected: false },
+    ]}
+    width="8.75em"
+  />
+</mulling-style-select>
+
+<script>
+  type Style = 'moonwalk' | 'orbit';
+  const KEY = 'mulling-site-style';
+  const parse = (v: unknown): Style => (v === 'orbit' ? 'orbit' : 'moonwalk');
+
+  /** Every switcher on the page (the header has one, the mobile menu another) shows the current style. */
+  const sync = (style: Style) => {
+    for (const s of document.querySelectorAll<HTMLSelectElement>('mulling-style-select select')) s.value = style;
+  };
+
+  function apply(style: Style): void {
+    document.documentElement.dataset.style = style;
+    sync(style);
+    try {
+      localStorage.setItem(KEY, style);
+    } catch {
+      /* not remembered; still applies to this page */
+    }
+  }
+
+  class StyleSelect extends HTMLElement {
+    connectedCallback() {
+      const select = this.querySelector('select');
+      if (!select) return;
+      select.value = parse(document.documentElement.dataset.style);
+      select.addEventListener('change', () => apply(parse(select.value)));
+    }
+  }
+  customElements.define('mulling-style-select', StyleSelect);
+</script>

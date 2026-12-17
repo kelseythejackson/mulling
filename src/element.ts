@@ -88,7 +88,8 @@ export function defineElement(tagName = 'mulling-status'): void {
   if (typeof customElements === 'undefined' || customElements.get(tagName)) return;
 
   class MullingStatus extends HTMLElement implements MullingElement {
-    static observedAttributes = [...ATTRS];
+    // `hidden` isn't an option, but showing a hidden loader should let it speak, so the element re-checks then.
+    static observedAttributes = [...ATTRS, 'hidden'];
     private handle: LoaderHandle | null = null;
     private leaving = false;
 
@@ -114,9 +115,12 @@ export function defineElement(tagName = 'mulling-status'): void {
       });
     }
 
-    attributeChangedCallback(): void {
+    attributeChangedCallback(name: string): void {
       const handle = this.handle;
-      if (handle) fromElement(this.localName, () => handle.update(readOptions(this)));
+      if (!handle) return;
+      // Re-check once the change has settled: some DOMs call this before `hidden` is actually updated.
+      if (name === 'hidden') queueMicrotask(() => this.handle?.refresh());
+      else fromElement(this.localName, () => handle.update(readOptions(this)));
     }
 
     refresh(): void {

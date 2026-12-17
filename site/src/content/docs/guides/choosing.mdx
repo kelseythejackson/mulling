@@ -13,18 +13,18 @@ Start from what the AI is doing: each state already has a loader that fits. Then
 
 | State | Default | Why it fits | Worth trying instead |
 | --- | --- | --- | --- |
-| Thinking | Breath | A slow swell for a wait of unknown length | Orbit, if the work should feel busier |
-| Searching | Murmur | Dots gathering together, like sources being collected | Orbit |
+| Thinking | Breath | A slow swell for a wait of unknown length | Ember, the quietest of all; Orbit, if the work should feel busier |
+| Searching | Murmur | Dots gathering together, like sources being collected | Skim, a highlight running down a list of results; Sweep, a radar line turning; Orbit |
 | Writing | Tide | Bars rising like a voice level, for text streaming in | Scribble or Coil, which draw as they go |
 | Done, Error | A check mark, an exclamation mark | Drawn once, then still | No choice: endings always use their marks |
 
-Change any working state's loader with the `states` option (attributes `loader-thinking`, `loader-searching`, `loader-writing`). [Loaders and playground](../loaders/) shows all eight, each with what it's good for.
+Change any working state's loader with the `states` option (attributes `loader-thinking`, `loader-searching`, `loader-writing`). [Loaders and playground](../loaders/) shows all twelve, each with what it's good for.
 
 ## Match the product
 
-- **Calm, professional tools:** Breath, a slow swell, is the calmest of the eight.
+- **Calm, professional tools:** Breath, a slow swell, and Ember, a dot with a soft glow, are the calmest.
 - **Friendly, personal products:** Blink is a small character with eyes that glance and blink.
-- **Voice and listening:** Pond's rings spread from a pulsing center, for listening or waiting for input.
+- **Voice:** Pond's rings spread from a pulsing center, for listening or waiting for input. Hum's wave line rises and falls like a voice, for an AI speaking aloud.
 - **One look across states:** use the same loader for every working state and let the words carry the change.
 
 ## Size
@@ -56,7 +56,7 @@ Screen readers say a loader's words each time its state changes, so make them de
 | Please wait | Writing the answer |
 | Done | Answer ready |
 
-Set them with `labels` (attributes `label-thinking`, `label-done` and so on). If visible text next to the loader already says what's happening, mark the loader decorative so it isn't read twice; see [Accessibility](../../accessibility/#what-your-app-should-do).
+Set them with `labels` (attributes `label-thinking`, `label-done` and so on). Show the same words on screen too, hidden from screen readers with `aria-hidden="true"`, since the loader already says them; see [Accessibility](../../accessibility/#what-your-app-should-do).
 
 ## Handing off
 

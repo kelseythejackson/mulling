@@ -25,9 +25,11 @@ const fullMountOnly = await bundle('size/full-mount-only.js');
 const has = (name) => code.includes(`"${name}"`);
 const checks = {
   'includes coil': has('Coil'),
-  'leaves out the CSS loaders (breath, orbit, tide, blink)':
-    ['Breath', 'Orbit', 'Tide', 'Blink'].every((n) => !has(n)) && !code.includes('mulling-orbit'),
-  'leaves out the other canvas loaders (murmur, scribble, pond)': ['Murmur', 'Scribble', 'Pond'].every((n) => !has(n)),
+  'leaves out the CSS loaders (breath, orbit, ember, skim, tide, blink)':
+    ['Breath', 'Orbit', 'Ember', 'Skim', 'Tide', 'Blink'].every((n) => !has(n)) && !code.includes('mulling-orbit'),
+  'leaves out the other canvas loaders (murmur, sweep, scribble, pond, hum)': ['Murmur', 'Sweep', 'Scribble', 'Pond', 'Hum'].every(
+    (n) => !has(n),
+  ),
   'mulling keeps every loader when only mount() is imported': [
     'Breath',
     'Orbit',
@@ -37,6 +39,10 @@ const checks = {
     'Murmur',
     'Scribble',
     'Pond',
+    'Ember',
+    'Skim',
+    'Sweep',
+    'Hum',
   ].every((n) => fullMountOnly.includes(`"${n}"`)),
   'mulling/react keeps every loader (its registration is not dropped)': [
     'Breath',

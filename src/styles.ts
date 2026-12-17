@@ -12,6 +12,7 @@ export const baseCss = `
 .mulling-wrap{width:100%;height:100%;display:grid;place-items:center;--mulling-color:var(--mulling-set-color,currentColor);--tl-c:var(--mulling-color)}
 .mulling-host canvas{display:block;width:100%;height:100%}
 :host{display:inline-flex;vertical-align:middle}
+:host([hidden]){display:none}
 .mulling-layer{grid-area:1/1;width:100%;height:100%;display:grid;place-items:center;transition:opacity .2s ease}
 .mulling-layer.mulling-in,.mulling-layer.mulling-out{opacity:0}
 

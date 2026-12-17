@@ -3,7 +3,8 @@
 // thinking → searching → writing (words stream in) → done, or error.
 import Loader from './Loader.astro';
 ---
-<div class="not-content stream site-card" data-stream>
+<!-- Labeled, so “Ask” has context: this is a demo, not a real chat. -->
+<div class="not-content stream site-card" data-stream role="group" aria-label="Demo: a pretend AI response">
   <div class="answer">
     <p class="status"><span class="slot" data-stream-slot hidden><Loader state="thinking" size={20} /></span><span data-stream-status>Press “Ask” to start.</span></p>
     <p class="text" data-stream-text></p>
@@ -22,20 +23,22 @@ import Loader from './Loader.astro';
   .status :global(mulling-status) { color: var(--sl-color-accent); }
   .text { margin: var(--site-space-8) 0 0; font-size: var(--sl-text-sm); color: var(--sl-color-white); }
   .bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--site-space-8); padding: var(--site-space-8) var(--site-space-16); border-top: 1px solid var(--sl-color-hairline); background: var(--sl-color-gray-6); }
-  .btn { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; height: var(--site-control-sm); padding: 0 var(--site-space-12); font-size: var(--sl-text-xs); font-weight: 500; border-radius: var(--site-radius-sm); background: var(--sl-color-white); color: var(--sl-color-black); }
+  .btn { all: unset; box-sizing: border-box; border: 1px solid transparent; cursor: pointer; display: inline-flex; align-items: center; height: var(--site-control-sm); padding: 0 var(--site-space-12); font-size: var(--sl-text-xs); font-weight: 500; border-radius: var(--site-radius-sm); background: var(--sl-color-white); color: var(--sl-color-black); }
   .btn:hover { opacity: .88; }
   .btn.ghost { background: none; color: var(--sl-color-white); border: 1px solid var(--site-control-border); }
   .btn.ghost:hover { opacity: 1; border-color: var(--sl-color-gray-3); }
   .btn:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: 2px; }
-  .btn[aria-disabled='true'] { opacity: var(--site-disabled-opacity); cursor: default; }
   .slot { display: inline-flex; }
   .slot[hidden] { display: none; }
-  .now { margin-left: auto; font-family: var(--__sl-font-mono); font-size: var(--sl-text-2xs); color: var(--sl-color-gray-3); background: none; border: 0; padding: 0; }
+  .bar .now:empty { display: none; }
+  @media (max-width: 50rem) { .btn { height: var(--site-control-lg); } }
+  /* .bar raises specificity above the docs' inline-code chip, which would otherwise outline this readout. */
+  .bar .now { margin-left: auto; font-family: var(--__sl-font-mono); font-size: var(--sl-text-2xs); color: var(--sl-color-gray-3); background: none; border: 0; padding: 0; }
 </style>
 
 <script>
   const words = 'Mulling shows each step with its own loader, and screen readers hear every change once.'.split(' ');
-  const steps = { thinking: 'Thinking about your question', searching: 'Searching 3 sources', writing: 'Writing the answer', done: 'Answer ready', error: 'Something went wrong' } as const;
+  const steps = { thinking: 'Thinking about your question', searching: 'Searching the web', writing: 'Writing the answer', done: 'Answer ready', error: 'Couldn’t finish the answer. Try again' } as const;
   const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
   for (const root of document.querySelectorAll<HTMLElement>('[data-stream]')) {
@@ -43,9 +46,8 @@ import Loader from './Loader.astro';
     const status = root.querySelector('[data-stream-status]')!;
     const text = root.querySelector('[data-stream-text]')!;
     const now = root.querySelector('[data-stream-now]')!;
-    const buttons = root.querySelectorAll<HTMLButtonElement>('button');
     const slot = root.querySelector<HTMLElement>('[data-stream-slot]')!;
-    let running = false;
+    let run = 0; // the current run; a newer one replaces it, as asking again does in the samples
     // What screen readers hear in each state is set with label-<state>; `label` only applies without a state.
     for (const [state, words] of Object.entries(steps)) loader.setAttribute(`label-${state}`, words);
     const set = (state: keyof typeof steps) => {
@@ -53,32 +55,34 @@ import Loader from './Loader.astro';
       status.textContent = steps[state];
       now.textContent = `state="${state}"`;
     };
-    // aria-disabled, not disabled: disabling the focused button would drop keyboard focus to the page.
-    const run = async (fail: boolean) => {
-      if (running) return;
-      running = true;
-      for (const b of buttons) b.setAttribute('aria-disabled', 'true');
+    // Both buttons stay live: pressing one mid-run starts over, the way a new question cancels an old one.
+    // "Ask, then fail" fails partway through writing, so the text that arrived stays next to the error.
+    const start = async (fail: boolean) => {
+      const id = ++run;
+      const stale = () => id !== run;
       slot.hidden = false;
       text.textContent = '';
       set('thinking');
       // Decorative (silent) until the first Ask, so screen readers don't hear "Thinking" when the page loads.
       loader.removeAttribute('decorative');
+      // From now on the loader says each status aloud, so the same words on screen are hidden from screen readers
+      // (they'd hear them twice). Before the first Ask, “Press Ask to start” stays readable.
+      status.setAttribute('aria-hidden', 'true');
       await wait(1400);
+      if (stale()) return;
       set('searching');
       await wait(1600);
-      if (fail) set('error');
-      else {
-        set('writing');
-        for (const w of words) {
-          text.textContent += `${w} `;
-          await wait(90);
-        }
-        set('done');
+      if (stale()) return;
+      set('writing');
+      for (const [i, w] of words.entries()) {
+        if (fail && i === 6) return set('error');
+        text.textContent += `${w} `;
+        await wait(90);
+        if (stale()) return;
       }
-      for (const b of buttons) b.removeAttribute('aria-disabled');
-      running = false;
+      set('done');
     };
-    root.querySelector('[data-stream-ask]')!.addEventListener('click', () => run(false));
-    root.querySelector('[data-stream-fail]')!.addEventListener('click', () => run(true));
+    root.querySelector('[data-stream-ask]')!.addEventListener('click', () => start(false));
+    root.querySelector('[data-stream-fail]')!.addEventListener('click', () => start(true));
   }
 </script>

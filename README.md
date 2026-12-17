@@ -2,7 +2,7 @@
 
 **Show what the AI is working on, not just that it's busy.**
 
-Calm, accessible loaders for AI interfaces. Tell Mulling what the AI is doing (thinking, searching, writing, done or error) and it cross-fades to match, while screen readers hear each change once. Eight loaders, each with a calm version for reduced motion. React, Vue, or anywhere as `<mulling-status>`. <!-- size:everything -->9.6 kB<!-- /size -->, no dependencies.
+Calm, accessible loaders for AI interfaces. Tell Mulling what the AI is doing (thinking, searching, writing, done or error) and it cross-fades to match, while screen readers hear each change once. Twelve loaders, each with a calm version for reduced motion. React, Vue, or anywhere as `<mulling-status>`. <!-- size:everything -->10.7 kB<!-- /size -->, no dependencies.
 
 **[Read the docs →](https://kelseythejackson.github.io/mulling/)** · [Try the playground](https://kelseythejackson.github.io/mulling/guides/loaders/#playground)
 
@@ -60,7 +60,7 @@ In React, `<Mulling state={status} />` from `mulling/react`; in Vue, `<Mulling :
 | Get a loader on screen                           | [Quick start](https://kelseythejackson.github.io/mulling/start/quick-start/)         |
 | Wire it to a streaming response                  | [Stream a response](https://kelseythejackson.github.io/mulling/guides/streaming/)    |
 | Pick a loader, size, color and words             | [Choosing a loader](https://kelseythejackson.github.io/mulling/guides/choosing/)     |
-| See all eight and try every option               | [Loaders and playground](https://kelseythejackson.github.io/mulling/guides/loaders/) |
+| See all twelve and try every option              | [Loaders and playground](https://kelseythejackson.github.io/mulling/guides/loaders/) |
 | Use React, Vue or TypeScript                     | [Frameworks](https://kelseythejackson.github.io/mulling/frameworks/react/)           |
 | Look up an option                                | [Options](https://kelseythejackson.github.io/mulling/reference/options/)             |
 | Check accessibility, bundle size or a strict CSP | [Before you ship](https://kelseythejackson.github.io/mulling/accessibility/)         |

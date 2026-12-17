@@ -1,14 +1,18 @@
 ---
 title: Installation
-description: Add one script tag to any HTML page, or install from npm.
+description: Add Mulling with one script tag, or from npm, pnpm or yarn, and see a loader on screen.
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 import Loader from '../../../components/Loader.astro';
+import pkg from '../../../../../package.json';
+import sizes from '../../../data/sizes.json';
+
+Add Mulling with a script tag, with nothing to set up, or from npm if your project has a bundler, the build tool that packages your app's code, such as Vite.
 
 ## Add a script tag
 
-No build step, no install. Paste this into any HTML page:
+This works in any HTML page. Paste it where the loader should appear:
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/mulling@1/dist/mulling.umd.js"></script>
@@ -17,40 +21,91 @@ No build step, no install. Paste this into any HTML page:
 <mulling-status state="thinking"></mulling-status>
 ```
 
-You should see this:
+You should see this, and screen readers hear “Thinking”:
 
-<p class="site-result"><Loader state="thinking" size={24} /> <span>A loader appears where you put the tag.</span></p>
+<div class="site-result site-result-live not-content"><Loader state="thinking" /> <span>Thinking</span></div>
 
-`@1` always loads the newest 1.x release. To lock an exact version, write `mulling@1.0.0` instead.
+It's 20px and takes the text color around it; set `color` and `size` to change that.
 
-Next: [change the state as your AI works](../quick-start/).
+`@1` always loads the newest 1.x release. To lock an exact version, write <code>mulling@{pkg.version}</code> instead. If your site has a strict [Content Security Policy](../../guides/csp/), it must allow `cdn.jsdelivr.net`.
 
 ## Use a package manager
 
-If your project has a build step (Vite, Next.js, webpack and so on), install the package instead:
+1. Install the package:
 
-<Tabs syncKey="pkg">
-<TabItem label="npm">
-```sh
-npm install mulling
-```
-</TabItem>
-<TabItem label="pnpm">
-```sh
-pnpm add mulling
-```
-</TabItem>
-<TabItem label="yarn">
-```sh
-yarn add mulling
-```
-</TabItem>
-</Tabs>
+   <Tabs syncKey="pkg">
+   <TabItem label="npm">
+   ```sh
+   npm install mulling
+   ```
+   </TabItem>
+   <TabItem label="pnpm">
+   ```sh
+   pnpm add mulling
+   ```
+   </TabItem>
+   <TabItem label="yarn">
+   ```sh
+   yarn add mulling
+   ```
+   </TabItem>
+   </Tabs>
 
-Then import it. The [quick start](../quick-start/) shows the code for plain JavaScript, React and Vue.
+2. Show a loader:
+
+   <Tabs syncKey="framework">
+   <TabItem label="JS">
+   ```js title="main.js"
+   import { defineElement } from 'mulling';
+
+   defineElement(); // once, where your app starts
+   ```
+
+   ```html title="index.html"
+   <mulling-status state="thinking"></mulling-status>
+   ```
+   </TabItem>
+   <TabItem label="React">
+   ```tsx title="Status.tsx"
+   import { Mulling } from 'mulling/react';
+
+   export function Status() {
+     return <Mulling state="thinking" />;
+   }
+   ```
+   </TabItem>
+   <TabItem label="Vue">
+   ```vue title="Status.vue"
+   <script setup>
+   import { Mulling } from 'mulling/vue';
+   </script>
+
+   <template>
+     <Mulling state="thinking" />
+   </template>
+   ```
+   </TabItem>
+   </Tabs>
+
+   You'll see the same loader, and screen readers hear “Thinking”. React and Vue aren't bundled: Mulling uses the copy your app already has.
+
+These imports include all twelve loaders, a {sizes.everything} download. To ship less, import from the `/core` entry points (paths you can import from, such as `mulling/react/core`) and add only the loaders you use; see [Bundle size](../../guides/bundle-size/).
+
+## Nothing appears?
+
+- Check that `defineElement()` runs, once. Without it, `<mulling-status>` is an empty tag. React and Vue components don't need it.
+- Open the browser's console. Mulling names the problem there, such as a misspelled state or loader, and suggests the nearest match.
+- A loader that's hidden, or inside a closed panel, stays silent until it's shown.
+- If the script tag is blocked, your site's [Content Security Policy](../../guides/csp/) may not allow `cdn.jsdelivr.net`.
 
 ## Requirements
 
 - Current Chrome, Edge, Firefox or Safari.
+- Node 18 or later, to install from npm.
 - React 17 or later for the React component, Vue 3.3 or later for the Vue component.
-- Types ship with the package and work with every TypeScript module resolution mode, including `NodeNext`. Every entry point (a path you can import from, such as `mulling/core`) works with both `import` and `require()`.
+- Types are included; see [TypeScript and JSX](../../frameworks/typescript/).
+
+## Next
+
+- **Building:** [Quick start](../quick-start/), to change the state as your AI works, then [Stream a response](../../guides/streaming/).
+- **Designing:** [Choosing a loader](../../guides/choosing/), then [Loaders and playground](../../guides/loaders/).

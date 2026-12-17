@@ -50,6 +50,7 @@ Use the same name wherever a page is mentioned, linked or listed:
 | `guides/csp` | Content Security Policy |
 | `reference/migrating` | Upgrade to 1.0 |
 | `guides/choosing` | Choosing a loader |
+| `start/introduction` | Is Mulling right for you? |
 
 ## Glossary
 
