@@ -125,7 +125,7 @@
     "size": "size-limit",
     "sizes": "node scripts/sizes.mjs",
     "check:sizes": "node scripts/sizes.mjs --check",
-    "prepublishOnly": "npm run check:release && npm run check:actions && npm run lint && npm run typecheck && npm run test:types && npm test && npm run build && npm run test:types:package && npm run test:bundle && npm run test:package && npm run size && npm run check:sizes",
+    "prepublishOnly": "npm run check:release && npm run check:actions && npm run lint && npm run typecheck && npm run test:types && npm test && npm run build && npm run test:types:package && npm run check:publint && npm run test:bundle && npm run test:package && npm run size && npm run check:sizes",
     "test:types": "tsc -p test/types/tsconfig.json",
     "test:browser": "playwright test",
     "test:browser:update": "playwright test --update-snapshots",
@@ -138,7 +138,8 @@
     "lint:fix": "biome check --write .",
     "check:actions": "node scripts/check-actions.mjs",
     "test:site": "node site/scripts/check-site.mjs",
-    "demo:gif": "vite demo/readme-gif --port 5181 --strictPort"
+    "demo:gif": "vite demo/readme-gif --port 5181 --strictPort",
+    "check:publint": "publint --strict"
   },
   "size-limit": [
     {
@@ -167,6 +168,11 @@
       "path": "dist/vue-core.js",
       "ignore": ["vue"],
       "limit": "7.5 kB"
+    },
+    {
+      "name": "Script tag (mulling.umd.js)",
+      "path": "dist/mulling.umd.js",
+      "limit": "11.5 kB"
     }
   ],
   "keywords": [
@@ -215,6 +221,7 @@
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "happy-dom": "^15.11.7",
+    "publint": "^0.3.25",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "size-limit": "^11.1.6",

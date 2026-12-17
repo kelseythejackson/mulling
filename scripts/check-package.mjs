@@ -12,6 +12,17 @@ const dir = mkdtempSync(join(tmpdir(), 'mulling-consumer-'));
 const tarball = join(repo, sh('npm pack --silent', repo).trim().split('\n').pop());
 
 try {
+  // No runtime dependencies: everything Mulling ships is in dist/, which keeps its supply chain to this repo.
+  const deps = Object.keys(JSON.parse(readFileSync(join(repo, 'package.json'), 'utf8')).dependencies ?? {});
+  if (deps.length) throw new Error(`Mulling must have no runtime dependencies, found: ${deps.join(', ')}`);
+  console.log('✓ no runtime dependencies');
+
+  // The tarball holds only what users need: no source, tests, configs or stray files.
+  const packed = JSON.parse(sh('npm pack --dry-run --json --ignore-scripts', repo))[0].files.map((f) => f.path);
+  const stray = packed.filter((path) => !/^(dist\/|types\/|package\.json$|README\.md$|LICENSE$)/.test(path));
+  if (stray.length) throw new Error(`Unexpected files in the package: ${stray.join(', ')}`);
+  console.log(`✓ the package holds only dist/, types/, README, LICENSE and package.json (${packed.length} files)`);
+
   sh('npm init -y', dir);
   sh(`npm install --no-audit --no-fund ${tarball} react@18 react-dom@18 vue@3 @types/react@18 typescript@5 esbuild`, dir);
   writeFileSync(
