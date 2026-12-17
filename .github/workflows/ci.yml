@@ -77,6 +77,22 @@ jobs:
           PM: ${{ matrix.pm }}
           COREPACK_ENABLE_DOWNLOAD_PROMPT: 0 # Corepack would otherwise ask before downloading Yarn 4
 
+  # The one check the main ruleset requires for compat: each matrix job reports separately, so requiring
+  # "compat" by name would wait forever. `always()` matters: a skipped required check counts as passed,
+  # so this job must run and fail when compat fails or is skipped.
+  compat-ok:
+    needs: compat
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          if [ "$RESULT" != success ]; then
+            echo "The compat jobs ended as \"$RESULT\", not success."
+            exit 1
+          fi
+        env:
+          RESULT: ${{ needs.compat.result }}
+
   # New or updated dependencies in a pull request: no known high-severity vulnerabilities.
   dependency-review:
     if: github.event_name == 'pull_request'
