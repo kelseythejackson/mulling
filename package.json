@@ -137,7 +137,8 @@
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "check:actions": "node scripts/check-actions.mjs",
-    "test:site": "node site/scripts/check-site.mjs"
+    "test:site": "node site/scripts/check-site.mjs",
+    "demo:gif": "vite demo/readme-gif --port 5181 --strictPort"
   },
   "size-limit": [
     {

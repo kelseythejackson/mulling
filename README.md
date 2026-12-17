@@ -6,7 +6,10 @@ Calm, accessible loaders for AI interfaces. Tell Mulling what the AI is doing (t
 
 **[Read the docs →](https://kelseythejackson.github.io/mulling/)** · [Try the playground](https://kelseythejackson.github.io/mulling/guides/loaders/#playground)
 
-<!-- Add a GIF of the gallery here: it's the first thing people look at. -->
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kelseythejackson/mulling/main/.github/readme-comparison-light.gif">
+  <img src="https://raw.githubusercontent.com/kelseythejackson/mulling/main/.github/readme-comparison.gif" width="960" alt="A generic spinner and Mulling answer the same question in 10 seconds. The spinner gives no sign of progress; Mulling shows thinking, then searching, then writing, then a check mark.">
+</picture>
 
 Formerly `thinking-loaders`. Upgrading? See [MIGRATING.md](MIGRATING.md).
 
