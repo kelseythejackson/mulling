@@ -207,19 +207,20 @@ test.describe('CSS loaders', () => {
     expect(states.every((s) => s === 'running')).toBe(true);
   });
 
-  test('blink picks eyes that contrast with its body color', async ({ page }) => {
+  test('blink draws its eyes in its own color unless --mulling-eye is set', async ({ page }) => {
     await open(page);
     const eyes = await page.evaluate(() => {
       const TL = (window as any).TL;
-      const pick = (color: string) => {
+      const pick = (color: string, eye?: string) => {
         const el = document.createElement('div');
+        if (eye) el.style.setProperty('--mulling-eye', eye);
         document.getElementById('scratch')!.appendChild(el);
         TL.mount(el, { type: 'blink', size: 64, color });
         return getComputedStyle(el.querySelector('.mulling-blink i')!).backgroundColor;
       };
-      return { onYellow: pick('#ffeb3b'), onNavy: pick('#1a237e') };
+      return { plain: pick('#1a237e'), set: pick('#1a237e', '#ff0000') };
     });
-    expect(eyes).toEqual({ onYellow: 'rgb(27, 31, 46)', onNavy: 'rgb(255, 255, 255)' });
+    expect(eyes).toEqual({ plain: 'rgb(26, 35, 126)', set: 'rgb(255, 0, 0)' });
   });
 
   test('in forced-colors mode, shapes use system colors instead of the chosen color', async ({ page }) => {
@@ -231,7 +232,7 @@ test.describe('CSS loaders', () => {
       const probe = document.createElement('span');
       probe.style.color = 'CanvasText';
       document.body.appendChild(probe);
-      return [getComputedStyle(el.querySelector('.mulling-breath')!).backgroundColor, getComputedStyle(probe).color];
+      return [getComputedStyle(el.querySelector('.mulling-breath i')!).backgroundColor, getComputedStyle(probe).color];
     });
     expect(shape).toBe(text);
     expect(shape).not.toBe('rgb(255, 0, 0)');

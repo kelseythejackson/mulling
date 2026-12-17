@@ -4,24 +4,21 @@ export const skim: CssLoaderDef = {
   type: 'skim',
   name: 'Skim',
   tech: 'css',
-  description: 'Three lines like a list of results, with a highlight passing along each in turn. Suits searching sources.',
+  description: 'Three lines like a list of results, read one at a time by a soft band moving down them. Suits searching sources.',
   reducedMotion: 'Three plain lines that fade gently.',
   base: 2.4,
-  // Each line is a faint track (its ::before) with a solid highlight inside. The highlights take turns: each
-  // crosses its line in the first third of its cycle, and the lines' cycles are offset by a third.
-  // Offsets come from the stylesheet, not a style attribute, which strict CSPs block.
-  // Calm: the highlights leave and the tracks go solid, so it reads as three lines of text, not three part-filled
-  // progress bars. The lines carry mulling-animate only so the calm fade reaches them; normally they don't move.
-  html: '<div class="mulling-skim"><i class="mulling-animate"><b class="mulling-animate"></b></i><i class="mulling-animate"><b class="mulling-animate"></b></i><i class="mulling-animate"><b class="mulling-animate"></b></i></div>',
+  // The band is exactly one line-plus-gap tall, so moving it by its own height steps it from one line to the
+  // next whatever the size. It rests on each line in turn while that line goes solid, then slides to the next.
+  // Line offsets come from the stylesheet, not a style attribute, which strict CSPs block.
+  // Calm: the band hides and the lines go solid, so it reads as three lines of text.
+  html: '<div class="mulling-skim"><b></b><i class="mulling-animate"></i><i class="mulling-animate"></i><i class="mulling-animate"></i></div>',
   css: `
-.mulling-skim{display:flex;flex-direction:column;justify-content:center;gap:max(12%,2px);width:76%;height:76%}
-.mulling-skim i{position:relative;display:block;height:max(13%,2px);border-radius:99px;overflow:hidden}
-.mulling-skim i::before{content:'';position:absolute;inset:0;background:var(--mulling-color);opacity:.28}
-.mulling-skim i:nth-child(2){width:72%}.mulling-skim i:nth-child(3){width:88%}
-.mulling-skim b{position:absolute;top:0;bottom:0;left:0;width:42%;border-radius:99px;background:var(--mulling-color);transform:translateX(-105%);animation:mulling-skim var(--mulling-duration) ease-in-out infinite;animation-delay:calc(var(--mulling-duration) * var(--mulling-d,0))}
-.mulling-skim i:nth-child(2) b{--mulling-d:-.6667}.mulling-skim i:nth-child(3) b{--mulling-d:-.3333}
-.mulling-reduced .mulling-skim b{transform:translateX(-105%) !important;animation:none !important}
-.mulling-reduced .mulling-skim i::before{opacity:1}
-@keyframes mulling-skim{0%{transform:translateX(-105%)}33.3%,100%{transform:translateX(245%)}}
+.mulling-skim{position:relative;display:flex;flex-direction:column;justify-content:center;gap:max(12%,2px);width:74%;height:74%}
+.mulling-skim i{display:block;height:max(13%,2px);border-radius:99px;background:var(--mulling-color);opacity:.32;animation:mulling-skim-line var(--mulling-duration) ease-in-out infinite;animation-delay:calc(var(--mulling-duration) * var(--mulling-d,0))}
+.mulling-skim i:nth-child(3){width:72%;--mulling-d:-.72}.mulling-skim i:nth-child(4){width:88%;--mulling-d:-.44}
+.mulling-skim b{position:absolute;top:50%;left:-6%;right:-6%;height:calc(max(13%,2px) + max(12%,2px));border-radius:99px;background:var(--mulling-color);opacity:0;animation:mulling-skim-band var(--mulling-duration) ease-in-out infinite}
+.mulling-reduced .mulling-skim b{display:none}
+@keyframes mulling-skim-line{0%,36%,100%{opacity:.32}8%,24%{opacity:1}}
+@keyframes mulling-skim-band{0%{transform:translateY(-150%);opacity:0}8%,24%{transform:translateY(-150%);opacity:.16}36%,52%{transform:translateY(-50%);opacity:.16}64%,80%{transform:translateY(50%);opacity:.16}92%,100%{transform:translateY(50%);opacity:0}}
 `,
 };

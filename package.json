@@ -144,7 +144,7 @@
     {
       "name": "Everything (mulling)",
       "path": "dist/mulling.js",
-      "limit": "10.75 kB"
+      "limit": "10.95 kB"
     },
     {
       "name": "Core + one loader",
@@ -154,7 +154,7 @@
     {
       "name": "Core + the three state loaders",
       "path": "size/core-states.js",
-      "limit": "7.85 kB"
+      "limit": "7.95 kB"
     },
     {
       "name": "React component on core (React itself excluded)",

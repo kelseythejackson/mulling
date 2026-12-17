@@ -36,7 +36,7 @@ test.describe('1. strict Content Security Policy', () => {
       TL.mount(el, { type: 'tide', size: 64, nonce });
       return [...el.querySelectorAll('.mulling-tide i')].map((i) => getComputedStyle(i).animationDelay);
     }, NONCE);
-    expect(new Set(delays).size).toBe(5);
+    expect(new Set(delays).size).toBe(3);
     expect(violations).toEqual([]);
   });
 

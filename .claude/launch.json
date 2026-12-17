@@ -6,6 +6,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "demo:gif"],
       "port": 5181
+    },
+    {
+      "name": "fixture",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["vite", "-c", "vite.fixture.config.ts"],
+      "port": 5180
     }
   ]
 }

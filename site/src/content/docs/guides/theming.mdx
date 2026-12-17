@@ -29,7 +29,7 @@ If your theme changes some other way, call `refresh()` on the loader (or on the 
 ## Endings and eyes
 
 - `done` and `error` draw in `--mulling-done` and `--mulling-error`, defaulting to the loader color.
-- The `blink` loader picks white or near-black eyes, whichever contrasts more with its body. To choose yourself, set `--mulling-eye`, for example `--mulling-eye: var(--surface)`.
+- The `blink` loader draws its eyes in the loader color. To give them their own color, set `--mulling-eye`, for example `--mulling-eye: var(--accent)`.
 
 :::caution[Style loaders through options, not class names]
 The class names inside loaders are internal and may change in any release. Use `color`, `size` and the custom properties on this page instead.
