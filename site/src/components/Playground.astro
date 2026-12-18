@@ -184,7 +184,7 @@ const frameworks = ['HTML', 'JS', 'React', 'Vue'];
 
     const render = () => {
       const f = new FormData(form);
-      const working = state === 'thinking' || state === 'searching' || state === 'writing';
+      const working = state === 'thinking' || state === 'searching' || state === 'writing' ? state : '';
       const opts: Opt[] = [];
       const attrs: Record<string, string> = {};
       if (!state) {
@@ -195,7 +195,7 @@ const frameworks = ['HTML', 'JS', 'React', 'Vue'];
         opts.push({ name: 'state', value: state });
         attrs.state = state;
         // A working state shows its own default loader; picking another sets that state's loader.
-        if (working && typeSelect.value !== defaultStateLoaders[state]) {
+        if (working && typeSelect.value !== defaultStateLoaders[working]) {
           opts.push({ name: 'states', value: { [state]: typeSelect.value } });
           attrs[`loader-${state}`] = typeSelect.value;
         }
