@@ -218,7 +218,7 @@
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
-    "@biomejs/biome": "^1.9.4",
+    "@biomejs/biome": "^2.6.10",
     "@changesets/cli": "^3.2.0",
     "@playwright/test": "^1.49.1",
     "@size-limit/preset-small-lib": "^14.3.0",
