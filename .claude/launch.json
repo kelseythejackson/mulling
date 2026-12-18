@@ -8,6 +8,12 @@
       "port": 5181
     },
     {
+      "name": "site-preview",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "site", "run", "preview", "--", "--port", "4321"],
+      "port": 4321
+    },
+    {
       "name": "fixture",
       "runtimeExecutable": "npx",
       "runtimeArgs": ["vite", "-c", "vite.fixture.config.ts"],

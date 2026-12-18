@@ -1,0 +1,34 @@
+---
+// The landing page's closing banner, Graphite style only (the Aurora landing, Figma: Explorations, Style 10).
+// It hands the reader over to the docs, which are plain Graphite. Colors come from theme.css's --au-* variables.
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<section class="ready not-content" aria-labelledby="ready-title">
+  <h2 id="ready-title">Ready when your AI is</h2>
+  <p>The quick start puts a loader where your answer appears, then changes its state as the AI works: thinking, searching, writing, done.</p>
+  <div class="cta">
+    <a class="btn primary" href={`${base}/start/quick-start/`}>Read the quick start</a>
+    <a class="btn secondary" href={`${base}/guides/loaders/`}>Open the playground</a>
+  </div>
+</section>
+
+<style>
+  :global(:root:not([data-style='graphite'])) .ready { display: none; }
+
+  /* Quiet on purpose: the sky at the top of the page is the one bold moment; this only closes the page. */
+  .ready { margin: 5rem 0 0; padding: 4.5rem 2rem; border-radius: 24px; border: 1px solid var(--au-edge); background: var(--au-glass); text-align: center; }
+  h2 { margin: 0; font-family: var(--site-font-display); font-size: clamp(2rem, 4.2vw, 3rem); font-weight: 600; letter-spacing: -0.04em; line-height: 1.1; color: var(--sl-color-white); text-wrap: balance; }
+  p { max-width: 34rem; margin: 1rem auto 0; color: var(--sl-color-gray-2); line-height: 1.6; text-wrap: pretty; }
+  .cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin-top: 2rem; }
+  .btn { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; height: 3rem; padding: 0 1.5rem; border-radius: 999px; font-weight: 500; text-decoration: none; }
+  .btn.primary { background: linear-gradient(90deg, var(--au-grad-from), var(--au-grad-to)); color: var(--au-on-grad); box-shadow: 0 10px 32px var(--au-grad-shadow); }
+  .btn.primary:hover { filter: brightness(1.06); }
+  .btn.secondary { border: 1px solid var(--site-control-border); background: var(--au-glass); color: var(--sl-color-white); }
+  .btn.secondary:hover { border-color: var(--sl-color-white); }
+  .btn:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: 3px; }
+
+  @media (max-width: 30rem) {
+    .ready { padding: 3rem 1.25rem; }
+    .btn { width: 100%; }
+  }
+</style>

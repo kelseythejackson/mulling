@@ -1,10 +1,11 @@
-/* Two styles, switched from the header (src/components/StyleSelect.astro), each with a dark and a light mode:
+/* Three styles, switched from the header (src/components/StyleSelect.astro), each with a dark and a light mode:
      Moonwalk, the default: a two-ink screenprint. Navy and coral, Bricolage Grotesque, round shapes.
      Orbit: a technical drawing. Midnight blue, hairline rules, a lunar-green accent, Unbounded and IBM Plex.
+     Graphite: a quiet instrument. Graphite black or white paper, one periwinkle signal, Geist, small radii.
    <html data-style> is set before first paint by the head script in astro.config.mjs. The spacing, radius and
    control-height scales are shared; the styles change colors, type and how round things are.
    Every text color below meets WCAG AA (4.5:1) on every surface it's used on, control borders 3:1; see the
-   contrast check in site/scripts/check-site.mjs, which runs axe on the built pages in both styles and modes.
+   contrast check in site/scripts/check-site.mjs, which runs axe on the built pages in every style and mode.
    Fonts: src/styles/fonts.css. */
 
 /* ================= Moonwalk, dark (the default) ================= */
@@ -218,6 +219,180 @@
   --site-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%230a0f22' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
+/* ================= Graphite, dark ================= */
+/* A quiet instrument: graphite black, one periwinkle signal, Geist throughout (Figma: Explorations, Style 01).
+   Sets every variable Moonwalk's light block sets, so none of Moonwalk's light values leak through. */
+:root[data-style="graphite"] {
+  --sl-font: "Geist", system-ui, sans-serif;
+  --sl-font-mono: "Geist Mono", ui-monospace, monospace;
+  --site-font-display: "Geist", system-ui, sans-serif;
+  --site-display-weight: 600;
+  --site-display-tracking: -0.04em;
+
+  --sl-color-white: #ffffff; /* headings */
+  --sl-color-gray-1: #e6e8ec;
+  --sl-color-gray-2: #d4d7de; /* body text, 13.6:1 */
+  --sl-color-gray-3: #9aa0ad; /* muted text, 7.5:1 on the page, 6.9:1 on the surface */
+  --sl-color-gray-4: #5c6270;
+  --sl-color-gray-5: #252830; /* hairlines */
+  --sl-color-gray-6: #14161b; /* surfaces */
+  --sl-color-gray-7: #14161b;
+  --sl-color-black: #0b0c0f; /* page: graphite */
+
+  --sl-color-accent-low: #1a2145;
+  --sl-color-accent: #8ea2ff; /* periwinkle */
+  --sl-color-accent-high: #c2ccff; /* the current page, 9.9:1 on accent-low */
+  --sl-color-text-accent: #8ea2ff; /* links, 8.2:1 on the page, 7.6:1 on the surface */
+
+  --sl-color-bg-nav: #0b0c0f;
+  --sl-color-bg-sidebar: #0b0c0f;
+  --sl-color-bg-inline-code: #111318;
+  --sl-color-hairline: #252830;
+
+  --site-code-bg: #111318;
+  --site-control-border: #6b7180; /* 4.0:1 on the page, 3.7:1 on the surface */
+  --site-on-accent: #0b0c0f; /* 8.2:1 on periwinkle */
+
+  --mulling-done: #3fb950; /* 7.7:1 on the page, 7.1:1 on the surface */
+  --mulling-error: #f85149; /* 5.8:1 on the page, 5.4:1 on the surface */
+
+  /* The landing page draws Moonwalk's scene; Graphite inks it in its own grays and periwinkle. */
+  --mw-moon: #d4d7de;
+  --mw-crater: #0b0c0f;
+  --mw-half: #8ea2ff;
+  --mw-star: #d4d7de;
+  --mw-sky: #111318;
+  --site-band: #111318;
+
+  /* Graphite is precise: small radii, no pills. */
+  --site-radius-sm: 6px;
+  --site-radius-md: 8px;
+  --site-radius: 10px;
+  --site-radius-code: 4px;
+
+  --site-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%23ffffff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+
+  --sl-text-h1: 3rem;
+  --sl-text-h2: 1.5rem;
+  --sl-text-h3: 1.125rem;
+}
+
+/* ================= Graphite, light ================= */
+/* The same page in daylight (Figma: Style 01 · Light). Periwinkle deepens to #3b5bdb: #8ea2ff is 2.5:1 on white. */
+:root[data-style="graphite"][data-theme="light"] {
+  --sl-color-white: #0a0b0d;
+  --sl-color-gray-1: #17181c;
+  --sl-color-gray-2: #262830; /* body text, 14.7:1 */
+  --sl-color-gray-3: #5f6570; /* muted text, 5.9:1 on the page, 5.6:1 in the sidebar, 5.5:1 on the surface */
+  --sl-color-gray-4: #8a8f99;
+  --sl-color-gray-5: #e6e8ec; /* hairlines */
+  --sl-color-gray-6: #f7f8fa; /* surfaces */
+  --sl-color-gray-7: #f7f8fa;
+  --sl-color-black: #ffffff;
+
+  --sl-color-accent-low: #e8ecfb;
+  --sl-color-accent: #3b5bdb;
+  --sl-color-accent-high: #2f4ab8; /* the current page, 6.4:1 on accent-low */
+  --sl-color-text-accent: #3b5bdb; /* links, 5.7:1 on the page, 5.3:1 on the surface */
+
+  --sl-color-bg-nav: #ffffff;
+  --sl-color-bg-sidebar: #fafafb;
+  --sl-color-bg-inline-code: #f7f8fa; /* the same as code blocks */
+  --sl-color-hairline: #e6e8ec;
+
+  --site-code-bg: #f7f8fa;
+  --site-control-border: #8a8f99; /* 3.2:1 on the page, 3.1:1 on the surface */
+  --site-on-accent: #ffffff; /* 5.7:1 on the periwinkle */
+
+  --mulling-done: #1a7f37; /* 5.1:1 on the page, 4.8:1 on the surface */
+  --mulling-error: #cf222e; /* 5.4:1 on the page, 5.0:1 on the surface */
+
+  --mw-moon: #262830;
+  --mw-crater: #ffffff;
+  --mw-half: #3b5bdb;
+  --mw-star: #262830;
+  --mw-sky: #f7f8fa;
+  --site-band: #f7f8fa;
+
+  --site-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%230a0b0d' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* ================= Graphite's landing page: Aurora ================= */
+/* The landing page gets Aurora's night sky to sell the feeling; the docs stay Graphite to get work done
+   (Figma: Explorations, Style 10). Same type, code styling and periwinkle, so crossing over is a change of room,
+   not of site. Only on the page with the hero; LandingHero.astro reads the --au-* colors. */
+html[data-style="graphite"][data-has-hero] {
+  /* Aurora's display face: Sora SemiBold for headings, numbers and the site name. Body text stays Geist. */
+  --site-font-display: "Sora Variable", "Geist", system-ui, sans-serif;
+  --site-display-tracking: -0.04em;
+
+  --sl-color-white: #ffffff;
+  --sl-color-gray-1: #e9e6fb;
+  --sl-color-gray-2: #d8d4f5;
+  --sl-color-gray-3: #a49fcb; /* muted text, 7.8:1 on the sky, 7.1:1 on a card, 5.6:1 inside the brightest glow */
+  --sl-color-gray-4: #6e6994;
+  --sl-color-gray-5: #2a2545;
+  --sl-color-gray-6: #19162a;
+  --sl-color-black: #0d0a1f; /* night indigo */
+  --sl-color-accent-low: #221f4a;
+  --sl-color-bg-nav: #0d0a1f;
+  --sl-color-bg-sidebar: #0d0a1f;
+  --sl-color-bg-inline-code: #120f26;
+  --sl-color-hairline: #2a2545;
+  --site-code-bg: #120f26;
+  --site-band: #120f26;
+  --site-control-border: #6e6994;
+
+  --au-glow-1: rgb(124 58 237 / 0.42);
+  --au-glow-2: rgb(79 91 213 / 0.3);
+  --au-glow-3: rgb(219 39 119 / 0.26);
+  --au-cyan: #67e8f9;
+  --au-grad-from: #8ea2ff;
+  --au-grad-to: #f472b6;
+  --au-on-grad: #0d0a1f; /* 8.1:1 on periwinkle, 7.3:1 on pink */
+  --au-grad-shadow: rgb(244 114 182 / 0.22);
+  --au-glass: rgb(255 255 255 / 0.05);
+  --au-edge: rgb(255 255 255 / 0.1);
+  --au-shadow: rgb(0 0 0 / 0.4);
+}
+/* Dawn instead of night: white paper with faint violet and rose glows. */
+html[data-style="graphite"][data-theme="light"][data-has-hero] {
+  --sl-color-white: #0d0a1f;
+  --sl-color-gray-1: #1d1933;
+  --sl-color-gray-2: #2b2742;
+  --sl-color-gray-3: #5b5675; /* muted text, 6.7:1 on the page, 5.6:1 inside a glow */
+  --sl-color-gray-4: #8a85a3;
+  --sl-color-gray-5: #e4e0f2;
+  --sl-color-gray-6: #f3f0fc;
+  --sl-color-black: #fbfaff;
+  --sl-color-accent-low: #e8ecfb;
+  --sl-color-bg-nav: #fbfaff;
+  --sl-color-bg-sidebar: #fbfaff;
+  --sl-color-bg-inline-code: #f6f4fd;
+  --sl-color-hairline: #e4e0f2;
+  --site-code-bg: #f6f4fd;
+  --site-band: #f6f4fd;
+  --site-control-border: #8a85a3; /* 3.4:1 */
+
+  --au-glow-1: rgb(124 58 237 / 0.1);
+  --au-glow-2: rgb(79 91 213 / 0.09);
+  --au-glow-3: rgb(219 39 119 / 0.07);
+  --au-cyan: #0891b2;
+  --au-grad-from: #3b5bdb;
+  --au-grad-to: #a3339a;
+  --au-on-grad: #ffffff; /* 5.7:1 on the blue, 6.0:1 on the plum */
+  --au-grad-shadow: rgb(59 91 219 / 0.22);
+  --au-glass: rgb(255 255 255 / 0.72);
+  --au-edge: #e4e0f2;
+  --au-shadow: rgb(60 40 120 / 0.08);
+}
+/* The sky runs edge to edge under a see-through header. */
+html[data-style="graphite"][data-has-hero] header.header {
+  background: color-mix(in srgb, var(--sl-color-black) 72%, transparent);
+  backdrop-filter: blur(14px);
+  border-bottom-color: var(--au-edge);
+}
+
 /* Note asides take each style's accent instead of Starlight's blue. */
 :root {
   --sl-color-blue-low: var(--sl-color-accent-low);
@@ -229,7 +404,7 @@
 body {
   -webkit-font-smoothing: antialiased;
 }
-/* Headings in each style's display face: Bricolage ExtraBold (Moonwalk), Unbounded Light (Orbit). */
+/* Headings in each style's display face: Bricolage ExtraBold (Moonwalk), Unbounded Light (Orbit), Geist SemiBold (Graphite). */
 .sl-markdown-content :is(h1, h2, h3, h4),
 h1#_top {
   font-family: var(--site-font-display);
@@ -269,6 +444,9 @@ header.header {
   font-size: 1rem;
   letter-spacing: 0;
 }
+:root[data-style="graphite"] .site-title {
+  letter-spacing: -0.03em;
+}
 /* Sidebar group labels: small and muted, so the page links carry the weight. */
 nav.sidebar .group-label .large {
   font-size: var(--sl-text-xs);
@@ -280,7 +458,7 @@ nav.sidebar .top-level > li + li {
   margin-top: var(--site-space-6);
 }
 /* The current page. Moonwalk: a coral pill. Orbit: a fine accent outline around the whole link, like the lit
-   ring in its drawing. Neither uses a bar down one side (a pattern this site avoids). */
+   ring in its drawing. Graphite: a quiet periwinkle tint. None uses a bar down one side (a pattern this site avoids). */
 nav.sidebar a {
   border-radius: var(--site-radius-md);
 }
@@ -299,6 +477,12 @@ nav.sidebar a[aria-current="page"]:hover {
   color: var(--sl-color-accent-high);
   font-weight: 600;
   box-shadow: inset 0 0 0 1px var(--sl-color-accent);
+}
+:root[data-style="graphite"] nav.sidebar a[aria-current="page"],
+:root[data-style="graphite"] nav.sidebar a[aria-current="page"]:hover {
+  background: var(--sl-color-accent-low);
+  color: var(--sl-color-accent-high);
+  font-weight: 500;
 }
 .right-sidebar {
   border-inline-start: 1px solid var(--sl-color-hairline);
