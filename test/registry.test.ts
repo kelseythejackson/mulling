@@ -1,11 +1,11 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 import type * as Core from '../src/core';
 import type { CanvasLoaderDef, CssLoaderDef } from '../src/types';
 
 // Each test gets a fresh copy of core with nothing registered, as if an app imported only 'mulling/core'.
 let core: typeof Core;
 let loaders: typeof import('../src/loaders');
-let warn: ReturnType<typeof vi.spyOn>;
+let warn: MockInstance<typeof console.warn>;
 
 beforeEach(async () => {
   vi.resetModules();
