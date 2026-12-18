@@ -33,6 +33,7 @@ export default defineConfig(({ mode }) => {
     test: {
       environment: 'happy-dom',
       include: ['test/*.test.ts'], // browser tests run in Playwright
+      setupFiles: ['test/setup.ts'],
     },
   };
 });
