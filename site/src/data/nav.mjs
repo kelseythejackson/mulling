@@ -3,6 +3,7 @@
 // Grouped by what readers are doing (content audit): get it working, make it theirs, check before shipping, look things up.
 export const sidebarGroups = [
   { label: 'Get started', items: ['start/introduction', 'start/installation', 'start/quick-start', 'guides/streaming'] },
+  { label: 'Recipes', items: ['guides/ai-sdk-chat', 'guides/agent-tool-calls'] },
   {
     label: 'Customize',
     items: ['guides/choosing', 'guides/ai-states', 'guides/loaders', 'guides/theming', 'guides/custom-loaders'],

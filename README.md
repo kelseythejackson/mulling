@@ -62,6 +62,7 @@ In React, `<Mulling state={status} />` from `mulling/react`; in Vue, `<Mulling :
 | ------------------------------------------------ | ------------------------------------------------------------------------------------ |
 | Get a loader on screen                           | [Quick start](https://kelseythejackson.github.io/mulling/start/quick-start/)         |
 | Wire it to a streaming response                  | [Stream a response](https://kelseythejackson.github.io/mulling/guides/streaming/)    |
+| Use it with the Vercel AI SDK                    | [AI SDK chat](https://kelseythejackson.github.io/mulling/guides/ai-sdk-chat/)        |
 | Pick a loader, size, color and words             | [Choosing a loader](https://kelseythejackson.github.io/mulling/guides/choosing/)     |
 | See all twelve and try every option              | [Loaders and playground](https://kelseythejackson.github.io/mulling/guides/loaders/) |
 | Use React, Vue or TypeScript                     | [Frameworks](https://kelseythejackson.github.io/mulling/frameworks/react/)           |

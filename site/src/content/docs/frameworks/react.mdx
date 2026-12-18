@@ -19,6 +19,10 @@ export function Status({ status }) {
 - **Server rendering:** it renders an empty, correctly sized `<span>` on the server and mounts in the browser, so nothing shifts.
 - **StrictMode:** supported, including its double mount.
 
+## With the Vercel AI SDK
+
+Two complete Next.js examples show the loader following `useChat`: [a chat](../../guides/ai-sdk-chat/) and [an agent that uses tools](../../guides/agent-tool-calls/).
+
 ## Smaller bundles
 
 `mulling/react` registers every loader. For the smallest bundle, use `mulling/react/core` and register the loaders you need with `use()`: {sizes.reactCore} plus your loaders, not counting React.

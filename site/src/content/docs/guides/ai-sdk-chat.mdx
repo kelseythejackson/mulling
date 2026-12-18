@@ -1,0 +1,128 @@
+---
+title: Show a thinking state in an AI SDK chat
+description: Connect a loader to useChat from the Vercel AI SDK, so people see when the AI is thinking, writing, done or stuck.
+---
+
+Show what the AI is doing while `useChat` streams its answer. This is a complete chat for Next.js, in two files: a page and the API route it calls.
+
+It's written for version 7 of the [Vercel AI SDK](https://ai-sdk.dev/), a toolkit for building AI features. In a Next.js app, install the packages:
+
+```sh
+npm install mulling ai @ai-sdk/react
+```
+
+```tsx title="app/page.tsx"
+'use client';
+
+import { useState } from 'react';
+import { useChat } from '@ai-sdk/react';
+import type { ChatStatus, UIMessage } from 'ai';
+import { Mulling } from 'mulling/react';
+import type { LoaderState } from 'mulling';
+
+const labels: Partial<Record<LoaderState, string>> = {
+  thinking: 'Thinking about your question',
+  writing: 'Writing the answer',
+  done: 'Answer ready',
+  error: "Couldn't finish the answer. Try again",
+};
+
+// What the AI is doing, from the two things useChat tells you.
+function loaderState(status: ChatStatus, messages: UIMessage[]): LoaderState {
+  const last = messages.at(-1);
+  if (status === 'error') return 'error';
+  if (last?.role !== 'assistant') return 'thinking'; // no reply has started yet
+  if (status === 'ready') return 'done';
+  // The reply is streaming, but its first part is often not text.
+  return last.parts.at(-1)?.type === 'text' ? 'writing' : 'thinking';
+}
+
+export default function Chat() {
+  const { messages, status, sendMessage, regenerate, stop } = useChat();
+  const [asked, setAsked] = useState(false);
+  const busy = status === 'submitted' || status === 'streaming';
+  const state = loaderState(status, messages);
+
+  async function ask(question: string) {
+    setAsked(true);
+    await stop(); // a new question replaces one still streaming
+    sendMessage({ text: question });
+  }
+
+  return (
+    <main>
+      <div aria-busy={busy}>
+        {messages.map((message) => (
+          <div key={message.id}>
+            <strong>{message.role === 'user' ? 'You' : 'AI'}</strong>
+            {message.parts.map((part, i) => (part.type === 'text' ? <p key={i}>{part.text}</p> : null))}
+          </div>
+        ))}
+      </div>
+
+      {/* Rendered from the first question on, so nothing is announced before then. */}
+      {asked && (
+        <p>
+          <Mulling state={state} labels={labels} />{' '}
+          {/* The same words for sighted readers; the loader already says them aloud. */}
+          <span aria-hidden="true">{labels[state]}</span>
+        </p>
+      )}
+      {status === 'error' && <button onClick={() => regenerate()}>Try again</button>}
+
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          ask(String(new FormData(event.currentTarget).get('question')));
+          event.currentTarget.reset();
+        }}
+      >
+        <label>Your question <input name="question" required /></label>
+        <button>Ask</button>
+      </form>
+    </main>
+  );
+}
+```
+
+```ts title="app/api/chat/route.ts"
+import { convertToModelMessages, createUIMessageStreamResponse, streamText, toUIMessageStream, type UIMessage } from 'ai';
+
+export async function POST(req: Request) {
+  const { messages }: { messages: UIMessage[] } = await req.json();
+
+  const result = streamText({
+    model: 'anthropic/claude-sonnet-5.5',
+    messages: await convertToModelMessages(messages),
+    abortSignal: req.signal, // stops the model when the question is replaced
+  });
+
+  return createUIMessageStreamResponse({ stream: toUIMessageStream({ stream: result.stream }) });
+}
+```
+
+A model written as a string goes through Vercel's AI Gateway, which needs an `AI_GATEWAY_API_KEY` in `.env.local`. To call a provider directly, install its package and pass its model instead; see [Providers and models](https://ai-sdk.dev/docs/foundations/providers-and-models).
+
+## How the states line up
+
+| `useChat` says | Show |
+| --- | --- |
+| `submitted`: the question was sent | `thinking` |
+| `streaming`, and the newest part of the reply isn't text | `thinking` |
+| `streaming`, and the newest part is text | `writing` |
+| `ready`, after a reply | `done` |
+| `error` | `error` |
+
+Don't map `streaming` straight to `writing`. It starts with the first data from your API, which can be well before the first word. A model that reasons first can stream for many seconds with nothing to read, and `thinking` is the honest state for that wait.
+
+## Make it yours
+
+- **A Stop button:** call `stop()`, then `setAsked(false)`. Stopping sets the status to `ready`, so the loader would otherwise say “Answer ready” about an answer that was cut short.
+- **Saved chats:** `asked` starts as `false`, so opening an old conversation doesn't announce “Answer ready”.
+- **Your own words:** change `labels`. See [Choosing a loader](../choosing/#words).
+
+## Next
+
+- [Show tool calls in an agent loop](../agent-tool-calls/): say which tool is running, such as a search.
+- [Stream a response](../streaming/): the same flow without the AI SDK, in HTML, JS, React and Vue.
+- [Accessibility](../../accessibility/#what-your-app-should-do): what your app should do around the loader.

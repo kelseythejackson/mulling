@@ -6,7 +6,7 @@ description: Wire a loader to a streaming AI response, from the moment the user 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 import StreamDemo from '../../../components/StreamDemo.astro';
 
-Wire a loader to your AI's response, so people see, and screen readers hear, each stage of the answer. Most chat interfaces go through the same steps, and each one has a state:
+Wire a loader to your AI's response, so people see, and screen readers hear, each stage of the answer. Using the Vercel AI SDK? Start from [its own recipe](../ai-sdk-chat/) instead. Most chat interfaces go through the same steps, and each one has a state:
 
 - **The user asks.** Show `thinking` right away, before the request has even left.
 - **The AI uses a tool**, such as a web search, if your API tells you. Show `searching`.
@@ -381,3 +381,8 @@ Don't make the answer a live region, the part of a page screen readers read alou
 ## After `done`
 
 You can swap the loader for the answer right away, or leave its check mark as a sign the answer is complete. See [AI states](../ai-states/#endings).
+
+## Recipes
+
+- [Show a thinking state in an AI SDK chat](../ai-sdk-chat/): the same flow with `useChat`.
+- [Show tool calls in an agent loop](../agent-tool-calls/): say which tool is running at each step.
