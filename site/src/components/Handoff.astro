@@ -3,6 +3,7 @@
 // Replaces the four feature cards, which repeated the hero and used terms the page never explained.
 import { Code, TabItem, Tabs } from '@astrojs/starlight/components';
 import Loader from './Loader.astro';
+import ReadyBanner from './ReadyBanner.astro';
 import sizes from '../data/sizes.json';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 // The HTML tab is complete: pasted into a blank page, it works with no build step (site/scripts/check-site.mjs
@@ -132,6 +133,9 @@ const repo = 'https://github.com/kelseythejackson/mulling';
     <p class="links"><a href={`${base}/guides/streaming/`}>Stream a response</a> · <a href={`${base}/accessibility/`}>Accessibility</a></p>
   </section>
 </div>
+
+<!-- Graphite only: the Aurora landing's closing banner, above the facts strip. -->
+<ReadyBanner />
 
 <!-- The close: the one command, and the facts a careful reader checks before adopting a library. -->
 <div class="not-content close">

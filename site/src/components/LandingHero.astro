@@ -1,8 +1,10 @@
 ---
-// The landing page's hero, in both site styles. Both are in the page; theme.css's [data-style] shows one.
+// The landing page's hero, one per site style. All three are in the page; theme.css's [data-style] shows one.
 //   Moonwalk: Blink stands on a moon as the mascot, with a speech bubble saying what the AI is doing. The five
 //     states are stops on a trail, and choosing a stop changes the bubble.
 //   Orbit: the current state is the headline. Each state is a ring in a drawing, and the current ring is lit.
+//   Graphite: the Aurora landing (Figma: Explorations, Style 10). A night sky behind a chat with a live status,
+//     the states as a timeline under it, then three reasons, each led by a loader at work. The docs pages stay plain Graphite.
 // In both, the state picker is a radio group that steps through thinking → done once (not under reduced motion).
 import { allLoaders } from 'mulling';
 import pkg from '../../../package.json';
@@ -157,6 +159,41 @@ const rings = [
     </div>
   </section>
 
+  <!-- ================= Graphite (Aurora) ================= -->
+  <section class="au" data-stage aria-labelledby="au-title">
+    <div class="au-sky" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+    <div class="au-top">
+      <h1 id="au-title">Show what the AI is working on, not just that it’s busy.</h1>
+      <p class="lede">Calm, accessible loaders for AI interfaces. Tell Mulling what the AI is doing and it cross-fades to match, while screen readers hear each change once.</p>
+      <div class="cta">
+        <a class="btn primary" href={`${base}/start/quick-start/`}>Read the quick start</a>
+        <button type="button" class="au-install" data-copy="npm install mulling"><code><span aria-hidden="true">$ </span>npm install mulling</code><span class="copy">Copy</span></button>
+      </div>
+      <p class="au-fit">For React, Vue or plain HTML, with no dependencies.</p>
+    </div>
+
+    <div class="au-demo">
+      <p class="au-demo-head"><span class="mark" aria-hidden="true"></span>Assistant</p>
+      <p class="au-ask">Which loaders have a reduced-motion version?</p>
+      <p class="au-now"><Loader state="thinking" size={22} live /><span data-stage-status>{states[0].status}</span><code class="hint">role="status"</code></p>
+      <div class="au-steps" role="radiogroup" aria-label="AI state" data-state-group>
+        {states.slice(0, 4).map((s, i) => (
+          <button type="button" role="radio" data-state={s.id} data-status={s.status} aria-checked={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{s.label}</button>
+        ))}
+      </div>
+    </div>
+
+
+    <div class="au-why">
+      <h2>Built for the moments an AI makes people wait</h2>
+      <ul>
+        <li><span class="au-icon"><Loader state="writing" size={40} /></span><h3>Follows the AI</h3><p>Set the state as the model works. Mulling cross-fades between thinking, searching, writing and done.</p></li>
+        <li><span class="au-icon"><Loader type="pond" size={40} /></span><h3>Heard once, not on repeat</h3><p>Screen readers hear each change once, and loaders never talk over each other.</p></li>
+        <li><span class="au-icon"><Loader type="breath" size={40} /></span><h3>Calm by default</h3><p>Every loader has a reduced-motion version that turns on by itself. Nothing to configure.</p></li>
+      </ul>
+    </div>
+  </section>
+
   <!-- ================= Orbit ================= -->
   <section class="ob" data-stage aria-labelledby="ob-title" data-current="thinking">
     <div class="ob-top">
@@ -215,8 +252,9 @@ const rings = [
 
 <style>
   /* Only the reader's style is shown. */
-  :global(:root[data-style='orbit']) .mw,
-  :global(:root:not([data-style='orbit'])) .ob { display: none; }
+  :global(:root:is([data-style='orbit'], [data-style='graphite'])) .mw,
+  :global(:root:not([data-style='orbit'])) .ob,
+  :global(:root:not([data-style='graphite'])) .au { display: none; }
 
   .hero { padding-bottom: 1rem; }
   h1, h2 { color: var(--sl-color-white); font-family: var(--site-font-display); }
@@ -284,6 +322,73 @@ const rings = [
     .disc { width: 72px; height: 72px; margin: 0; flex: none; }
     .stop .name { flex: 1; }
     .stop .when { flex-basis: 100%; padding-left: calc(72px + 1rem); margin-top: -1.9rem; max-width: none; }
+  }
+
+  /* ===================== Graphite: Aurora ===================== */
+  /* Colors come from theme.css's Graphite landing variables (--au-*), so light and dark each get their own sky. */
+  .au { position: relative; isolation: isolate; text-align: center; padding-top: 3.5rem; }
+  /* The sky: soft glows behind the hero, full width. Gradients, not blur filters, so it's cheap to paint. */
+  /* Clipped here: glows wider than a phone would otherwise widen the whole page. */
+  .au-sky { position: absolute; z-index: -1; top: -8rem; height: 60rem; inset-inline: calc(50% - 50vw); overflow: hidden; pointer-events: none; }
+  .au-sky span { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, var(--c), transparent); }
+  .au-sky span:nth-child(1) { --c: var(--au-glow-1); width: 60rem; height: 40rem; left: 50%; top: -6rem; translate: -50% 0; }
+  .au-sky span:nth-child(2) { --c: var(--au-glow-2); width: 34rem; height: 28rem; left: 8%; top: 8rem; }
+  .au-sky span:nth-child(3) { --c: var(--au-glow-3); width: 34rem; height: 30rem; right: 6%; top: 4rem; }
+  .au-sky span:nth-child(4) { --c: var(--au-glow-2); width: 44rem; height: 26rem; left: 50%; top: 30rem; translate: -50% 0; opacity: 0.6; }
+
+  .au h1 { font-size: clamp(2.5rem, 6vw, 4.5rem); font-weight: 600; letter-spacing: -0.04em; line-height: 1.04; max-width: 15em; margin: 0 auto; text-wrap: balance; }
+  .au .lede { font-size: var(--sl-text-lg); line-height: 1.6; max-width: 36rem; margin: 1.5rem auto 0; color: var(--sl-color-gray-3); text-wrap: pretty; }
+  .au .cta { justify-content: center; gap: 0.75rem; margin-top: 2.25rem; }
+  .au-fit { margin: 1.25rem 0 0; font-size: var(--sl-text-sm); color: var(--sl-color-gray-3); }
+  .au .btn { height: 3.2rem; padding: 0 1.6rem; font-weight: 500; gap: 0.5rem; }
+  .au .btn.primary { background: linear-gradient(90deg, var(--au-grad-from), var(--au-grad-to)); color: var(--au-on-grad); box-shadow: 0 10px 32px var(--au-grad-shadow); }
+  .au-install { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 1rem; height: 3.2rem; padding: 0 0.6rem 0 1.25rem; border-radius: 999px; background: var(--au-glass); border: 1px solid var(--site-control-border); }
+  .au-install code { font-family: var(--sl-font-mono); font-size: var(--sl-text-sm); background: none; border: 0; padding: 0; color: var(--sl-color-gray-2); }
+  .au-install .copy { font-size: var(--sl-text-xs); color: var(--sl-color-gray-3); padding: 0.3rem 0.7rem; border-radius: 999px; }
+  .au-install:hover .copy { color: var(--sl-color-white); }
+  .au-install:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: 3px; }
+
+  /* The demo: a chat whose status line follows the timeline under it. */
+  .au-demo { max-width: 54rem; margin: 3.5rem auto 0; padding: 1.5rem; border-radius: 22px; background: var(--au-glass); border: 1px solid var(--au-edge); box-shadow: 0 30px 80px var(--au-shadow); text-align: start; display: grid; gap: 1rem; }
+  .au-demo p { margin: 0; }
+  .au-demo-head { display: flex; align-items: center; gap: 0.6rem; font-size: var(--sl-text-sm); font-weight: 500; color: var(--sl-color-white); }
+  .au-demo-head .mark { width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(90deg, var(--au-grad-from), var(--au-grad-to)); }
+  .hint { margin-inline-start: auto; font-size: var(--sl-text-xs); font-weight: 400; color: var(--sl-color-gray-3); }
+  code.hint { font-family: var(--sl-font-mono); background: none; border: 0; padding: 0; }
+  .au-ask { justify-self: end; max-width: 75%; padding: 0.7rem 1rem; border-radius: 16px; background: var(--sl-color-accent-low); color: var(--sl-color-gray-1); font-size: var(--sl-text-sm); }
+  .au-now { display: flex; align-items: center; gap: 0.7rem; color: var(--sl-color-white); }
+  .au-now :global(mulling-status) { color: var(--sl-color-text-accent); }
+  .au-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.75rem; }
+  .au-steps button { all: unset; cursor: pointer; position: relative; display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.3rem 0.85rem; border-radius: 999px; border: 1px solid var(--au-edge); font-size: var(--sl-text-xs); color: var(--sl-color-gray-3); }
+  /* The hairline that joins one step to the next. */
+  .au-steps button + button::before { content: ''; position: absolute; right: calc(100% + 1px); width: 1.75rem; border-top: 1px solid var(--au-edge); }
+  .au-steps button::after { content: ''; order: -1; width: 7px; height: 7px; border-radius: 50%; background: var(--sl-color-gray-4); }
+  .au-steps button:hover { color: var(--sl-color-white); }
+  .au-steps button[aria-checked='true'] { background: var(--sl-color-accent-low); border-color: var(--sl-color-accent); color: var(--sl-color-white); }
+  .au-steps button[aria-checked='true']::after { background: var(--au-cyan); }
+  .au-steps button:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: 2px; }
+
+  .au-why { margin: 6rem auto 2rem; max-width: 68rem; }
+  .au-why h2 { font-size: clamp(1.9rem, 3.6vw, 2.6rem); font-weight: 600; letter-spacing: -0.04em; line-height: 1.12; max-width: 18em; margin: 0 auto 3rem; text-wrap: balance; }
+  /* Three open columns, each led by its loader at work: no boxes, the loaders carry the section. */
+  .au-why ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3rem; text-align: start; }
+  .au-why li { margin: 0; }
+  .au-why h3 { margin: 1rem 0 0.5rem; font-family: var(--sl-font); font-size: 1.15rem; font-weight: 600; letter-spacing: -0.01em; color: var(--sl-color-white); }
+  .au-why li p { margin: 0; color: var(--sl-color-gray-3); line-height: 1.6; }
+  /* Each card's icon is a real loader at work: Tide writing, Pond listening, Breath's slow, calm pulse.
+     Decorative, like every demo loader (Loader.astro), and still when motion is paused or reduced. */
+  .au-icon { display: block; line-height: 0; }
+  .au-icon :global(mulling-status) { color: var(--sl-color-text-accent); }
+
+  @media (max-width: 56rem) {
+    .au { padding-top: 2rem; }
+    .au-demo { padding: 1.1rem; }
+    .au-ask { max-width: 100%; }
+    .au-now { flex-wrap: wrap; }
+    .au-steps { gap: 0.5rem; }
+    .au-steps button + button::before { display: none; }
+    .au-why { margin-top: 4rem; }
+    .au-why ul { grid-template-columns: minmax(0, 1fr); gap: 2.25rem; }
   }
 
   /* ===================== Orbit ===================== */

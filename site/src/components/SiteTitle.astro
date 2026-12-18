@@ -14,6 +14,9 @@ const { siteTitle, siteTitleHref } = Astro.locals.starlightRoute;
     <circle cx="5.5" cy="17" r="2.4" />
     <circle cx="18.5" cy="17" r="2.4" />
   </svg>
+  <svg class="mark mark-graphite" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24">
+    <circle cx="12" cy="12" r="7" fill="var(--sl-color-accent)" />
+  </svg>
   <span class="name" translate="no">{siteTitle}</span>
 </a>
 
@@ -27,8 +30,10 @@ const { siteTitle, siteTitleHref } = Astro.locals.starlightRoute;
   }
   .mark { flex: none; }
   .mark-orbit { width: 20px; height: 20px; color: var(--sl-color-white); }
-  :global(:root[data-style='orbit']) .mark-moonwalk,
-  :global(:root:not([data-style='orbit'])) .mark-orbit { display: none; }
+  .mark-graphite { width: 18px; height: 18px; }
+  :global(:root:is([data-style='orbit'], [data-style='graphite'])) .mark-moonwalk,
+  :global(:root:not([data-style='orbit'])) .mark-orbit,
+  :global(:root:not([data-style='graphite'])) .mark-graphite { display: none; }
   /* Orbit sets its name in lowercase, as in the drawings; the text itself is unchanged for screen readers. */
   :global(:root[data-style='orbit']) .name { text-transform: lowercase; }
   .name { overflow: hidden; }

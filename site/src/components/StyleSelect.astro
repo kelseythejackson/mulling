@@ -1,5 +1,5 @@
 ---
-// Switches the whole site between its two styles. Same control as Starlight's light/dark switcher, so the
+// Switches the whole site between its three styles. Same control as Starlight's light/dark switcher, so the
 // two sit together and work the same way. The choice is kept in localStorage; the head script in
 // astro.config.mjs applies it before the page paints.
 import Select from '@astrojs/starlight/components/Select.astro';
@@ -11,15 +11,16 @@ import Select from '@astrojs/starlight/components/Select.astro';
     options={[
       { label: 'Moonwalk', value: 'moonwalk', selected: true },
       { label: 'Orbit', value: 'orbit', selected: false },
+      { label: 'Graphite', value: 'graphite', selected: false },
     ]}
     width="8.75em"
   />
 </mulling-style-select>
 
 <script>
-  type Style = 'moonwalk' | 'orbit';
+  type Style = 'moonwalk' | 'orbit' | 'graphite';
   const KEY = 'mulling-site-style';
-  const parse = (v: unknown): Style => (v === 'orbit' ? 'orbit' : 'moonwalk');
+  const parse = (v: unknown): Style => (v === 'orbit' || v === 'graphite' ? v : 'moonwalk');
 
   /** Every switcher on the page (the header has one, the mobile menu another) shows the current style. */
   const sync = (style: Style) => {

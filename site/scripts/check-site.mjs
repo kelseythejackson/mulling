@@ -143,8 +143,8 @@ let failures = 0;
 }
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
-// Both site styles (Moonwalk, Orbit), each in light and dark mode.
-const looks = ['moonwalk', 'orbit'].flatMap((style) => ['light', 'dark'].map((theme) => [style, theme]));
+// Every site style (Moonwalk, Orbit, Graphite), each in light and dark mode.
+const looks = ['moonwalk', 'orbit', 'graphite'].flatMap((style) => ['light', 'dark'].map((theme) => [style, theme]));
 for (const [style, theme] of process.env.SKIP_AXE ? [] : looks) {
   const ctx = await browser.newContext({ colorScheme: theme });
   await ctx.addInitScript(
@@ -537,7 +537,7 @@ console.log(
     ? `\n${failures} problem(s)`
     : process.env.SKIP_AXE
       ? '✓ behavior checks pass (axe skipped)'
-      : `✓ ${pages.length} pages × 2 styles × 2 themes: no WCAG 2.1 AA violations, no script errors`,
+      : `✓ ${pages.length} pages × 3 styles × 2 themes: no WCAG 2.1 AA violations, no script errors`,
 );
 stopServer();
 process.exit(failures ? 1 : 0);
