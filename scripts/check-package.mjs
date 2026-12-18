@@ -112,6 +112,12 @@ if (typeof full.mount !== 'function' || typeof core.use !== 'function' || coil.t
   );
   sh('node require.cjs', dir);
   console.log('✓ CommonJS require works for every entry point');
+  // The checks above use React 18, the oldest the types support; the repo's own tests run React 19.
+  // React 19's types moved JSX off the global namespace, so check the declarations against them too.
+  sh('npm install --no-audit --no-fund react@19 react-dom@19 @types/react@19', dir);
+  sh('npx tsc -p .', dir);
+  sh('npx tsc -p tsconfig.nodenext.json', dir);
+  console.log('✓ every entry point type-checks with React 19');
 } catch (e) {
   console.error('✗', e.stdout || e.message);
   process.exitCode = 1;
