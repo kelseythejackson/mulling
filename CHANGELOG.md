@@ -2,6 +2,12 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## 1.1.1 — 2026-12-18
+
+### Changed
+
+- **The script-tag file says which version it is.** `mulling.umd.js` now starts with a `/*! mulling v1.1.1 … */` comment, so a copy from a CDN or a vendor folder shows its version at a glance
+
 ## 1.1.0 — 2026-12-17
 
 **Four new loaders**, so thinking, searching and the other moods each have three to choose from, and **a new look for the original eight**. The defaults don't change: thinking still shows Breath, searching Murmur and writing Tide, but all three look different after upgrading (see Changed).
