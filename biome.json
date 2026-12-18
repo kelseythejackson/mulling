@@ -1,32 +1,31 @@
 {
-  "$schema": "https://biomejs.dev/schemas/1.9.4/schema.json",
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "files": {
-    "include": [
+    "includes": [
       "src/**",
       "test/**",
       "scripts/**",
       "size/**",
       "types/**",
-      "site/src/**/*.ts",
+      "site/src/**",
       "site/scripts/**",
       "site/astro.config.mjs",
-      "*.ts",
-      "*.json"
-    ],
-    "ignore": [
-      "dist",
-      "node_modules",
-      "site/node_modules",
-      "site/dist",
-      "site/.astro",
-      "test/browser/__screenshots__",
-      "types/jsx.d.cts",
-      "test-results",
-      "playwright-report",
-      ".github/agents",
-      ".github/hooks",
-      ".github/skills",
-      ".impeccable"
+      "**/*.ts",
+      "**/*.json",
+      "!dist",
+      "!site/dist",
+      "!site/.astro",
+      "!test-results",
+      "!playwright-report",
+      "!.impeccable",
+      "!.github/agents",
+      "!.github/hooks",
+      "!.github/skills",
+      "!test/browser/__screenshots__",
+      "!types/jsx.d.cts",
+      "!**/*.html",
+      "!**/*.md",
+      "!**/*.svg"
     ]
   },
   "formatter": {
@@ -45,21 +44,28 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "recommended": true,
+      "preset": "recommended",
       "complexity": {
         "noForEach": "off"
       },
       "style": {
         "useSingleVarDeclarator": "off"
+      },
+      "suspicious": {
+        "useIterableCallbackReturn": "off"
       }
     }
   },
-  "organizeImports": {
-    "enabled": false
+  "assist": {
+    "actions": {
+      "source": {
+        "organizeImports": "off"
+      }
+    }
   },
   "overrides": [
     {
-      "include": ["test/**", "scripts/**", "size/**", "site/scripts/**"],
+      "includes": ["test/**", "scripts/**", "size/**", "site/scripts/**"],
       "linter": {
         "rules": {
           "style": {
@@ -67,6 +73,40 @@
           },
           "suspicious": {
             "noExplicitAny": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["**/*.astro"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noUnusedVariables": "off",
+            "noUnusedImports": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["site/src/styles/**"],
+      "linter": {
+        "rules": {
+          "complexity": {
+            "noImportantStyles": "off"
+          },
+          "style": {
+            "noDescendingSpecificity": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/vue/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "useVueMultiWordComponentNames": "off"
           }
         }
       }

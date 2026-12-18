@@ -48,7 +48,7 @@ function showPausedNotice(): void {
   notice.className = 'site-paused-notice';
   notice.setAttribute('role', 'status');
   notice.innerHTML = '<span>Motion is paused.</span> <button type="button">Resume motion</button>';
-  notice.querySelector('button')!.addEventListener('click', () => setSitePaused(false));
+  notice.querySelector('button')?.addEventListener('click', () => setSitePaused(false));
   document.body.prepend(notice);
 }
 

@@ -6,7 +6,6 @@ async function open(page: Page) {
   await page.goto('/');
   await page.waitForSelector('body[data-ready]');
 }
-const wait = (page: Page, ms: number) => page.waitForTimeout(ms);
 
 test.describe('1. a failing loader is isolated', () => {
   test('a painter that throws does not stop other canvas loaders, now or later', async ({ page }) => {

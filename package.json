@@ -8,13 +8,27 @@
   "types": "./dist/types/index.d.ts",
   "typesVersions": {
     "*": {
-      "core": ["./dist/types/core.d.ts"],
-      "loaders": ["./dist/types/loaders/index.d.ts"],
-      "react": ["./dist/types/react/index.d.ts"],
-      "react/core": ["./dist/types/react/core.d.ts"],
-      "vue": ["./dist/types/vue/index.d.ts"],
-      "vue/core": ["./dist/types/vue/core.d.ts"],
-      "jsx": ["./types/jsx.d.ts"]
+      "core": [
+        "./dist/types/core.d.ts"
+      ],
+      "loaders": [
+        "./dist/types/loaders/index.d.ts"
+      ],
+      "react": [
+        "./dist/types/react/index.d.ts"
+      ],
+      "react/core": [
+        "./dist/types/react/core.d.ts"
+      ],
+      "vue": [
+        "./dist/types/vue/index.d.ts"
+      ],
+      "vue/core": [
+        "./dist/types/vue/core.d.ts"
+      ],
+      "jsx": [
+        "./types/jsx.d.ts"
+      ]
     }
   },
   "exports": {
@@ -100,7 +114,10 @@
   },
   "unpkg": "./dist/mulling.umd.js",
   "jsdelivr": "./dist/mulling.umd.js",
-  "files": ["dist", "types"],
+  "files": [
+    "dist",
+    "types"
+  ],
   "sideEffects": [
     "./dist/mulling.js",
     "./dist/mulling.cjs",
@@ -163,13 +180,17 @@
     {
       "name": "React component on core (React itself excluded)",
       "path": "dist/react-core.js",
-      "ignore": ["react"],
+      "ignore": [
+        "react"
+      ],
       "limit": "7.5 kB"
     },
     {
       "name": "Vue component on core (Vue itself excluded)",
       "path": "dist/vue-core.js",
-      "ignore": ["vue"],
+      "ignore": [
+        "vue"
+      ],
       "limit": "7.5 kB"
     },
     {
@@ -218,7 +239,7 @@
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
-    "@biomejs/biome": "^1.9.4",
+    "@biomejs/biome": "^2.6.11",
     "@changesets/cli": "^3.2.0",
     "@playwright/test": "^1.49.1",
     "@size-limit/preset-small-lib": "^14.3.0",
