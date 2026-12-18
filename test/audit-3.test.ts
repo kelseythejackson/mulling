@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 import { defineElement, mount } from '../src';
 import { resetAnnouncer } from '../src/announcer';
 import { reserveSize } from '../src/wrapper-shared';
@@ -7,7 +7,7 @@ import { reserveSize } from '../src/wrapper-shared';
 
 defineElement();
 
-let warn: ReturnType<typeof vi.spyOn>;
+let warn: MockInstance<typeof console.warn>;
 const warnings = () => warn.mock.calls.map((c) => String(c[0]));
 const box = () => document.body.appendChild(document.createElement('div'));
 const region = () => document.querySelector('[data-mulling-announcer][aria-live="polite"]');

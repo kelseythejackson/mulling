@@ -2,7 +2,7 @@
 
 **Show what the AI is working on, not just that it's busy.**
 
-Calm, accessible loaders for AI interfaces. Tell Mulling what the AI is doing (thinking, searching, writing, done or error) and it cross-fades to match, while screen readers hear each change once. Twelve loaders, each with a calm version for reduced motion. React, Vue, or anywhere as `<mulling-status>`. <!-- size:everything -->10.7 kB<!-- /size -->, no dependencies.
+Calm, accessible loaders for AI interfaces. Tell Mulling what the AI is doing (thinking, searching, writing, done or error) and it cross-fades to match, while screen readers hear each change once. Twelve loaders, each with a calm version for reduced motion. React, Vue, or anywhere as `<mulling-status>`. <!-- size:everything -->10.6 kB<!-- /size -->, no dependencies.
 
 **[Read the docs →](https://kelseythejackson.github.io/mulling/)** · [Try the playground](https://kelseythejackson.github.io/mulling/guides/loaders/#playground)
 

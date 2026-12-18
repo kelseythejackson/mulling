@@ -9,6 +9,7 @@ export default defineConfig(({ mode }) => {
   const cjs = mode === 'cjs';
   return {
     build: {
+      target: 'es2020', // the browsers the docs promise, as in vite.umd.config.ts; raising it is a breaking change
       lib: {
         entry: {
           mulling: 'src/index.ts',

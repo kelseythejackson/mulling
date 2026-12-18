@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 import { allLoaders, coreCss, mount, use } from '../src';
 import { resetAnnouncer } from '../src/announcer';
 import { endMarks } from '../src/states';
@@ -7,7 +7,7 @@ import { resetStyles } from '../src/styles';
 // The "tl" prefix came from the old name, thinking-loaders. The public names are now --mulling-* and the
 // mulling-animate class; the old public names keep working until 2.0.
 
-let warn: ReturnType<typeof vi.spyOn>;
+let warn: MockInstance<typeof console.warn>;
 const box = () => document.body.appendChild(document.createElement('div'));
 beforeEach(() => {
   resetStyles();
