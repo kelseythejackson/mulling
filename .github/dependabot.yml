@@ -1,5 +1,9 @@
-# Keeps the commit-SHA pins in .github/workflows up to date: Dependabot opens a pull request when an
-# action releases a new version, updating both the SHA and its "# vX.Y.Z" comment.
+# Keeps the commit-SHA pins in .github/workflows and the npm dependencies up to date.
+#   - Actions: one monthly pull request, updating each SHA and its "# vX.Y.Z" comment.
+#   - npm, for the library (/) and the docs site (/site): weekly. Minor and patch updates come in one pull
+#     request per folder; a major update gets its own, since it may need code changes.
+# New npm versions wait 7 days before Dependabot proposes them, so a hijacked release is usually caught
+# and pulled first. Mulling has no runtime dependencies, so none of these change what users install.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -9,3 +13,13 @@ updates:
     groups:
       actions:
         patterns: ['*']
+
+  - package-ecosystem: npm
+    directories: [/, /site]
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]

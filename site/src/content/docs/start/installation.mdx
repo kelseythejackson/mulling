@@ -5,6 +5,7 @@ description: Add Mulling with one script tag, or from npm, pnpm or yarn, and see
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 import Loader from '../../../components/Loader.astro';
+import ExactScriptTag from '../../../components/ExactScriptTag.astro';
 import pkg from '../../../../../package.json';
 import sizes from '../../../data/sizes.json';
 
@@ -27,7 +28,15 @@ You should see this, and screen readers hear “Thinking”:
 
 It's 20px and takes the text color around it; set `color` and `size` to change that.
 
-`@1` always loads the newest 1.x release. To lock an exact version, write <code>mulling@{pkg.version}</code> instead. If your site has a strict [Content Security Policy](../../guides/csp/), it must allow `cdn.jsdelivr.net`.
+`@1` always loads the newest 1.x release. If your site has a strict [Content Security Policy](../../guides/csp/), it must allow `cdn.jsdelivr.net`.
+
+### Lock an exact version
+
+To load the same file every time, use this tag for <code>mulling@{pkg.version}</code> instead. The `integrity` hash makes the browser refuse to run the file if it ever differs from the one published, for example if the CDN were compromised. Update both the version and the hash when you upgrade; each release's notes on GitHub include its tag.
+
+<ExactScriptTag />
+
+Then add `Mulling.defineElement()` and your `<mulling-status>` element, as above.
 
 ## Use a package manager
 

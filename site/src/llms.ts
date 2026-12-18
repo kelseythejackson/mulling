@@ -9,6 +9,7 @@
 import { getCollection } from 'astro:content';
 import { allLoaders, defaultStateLoaders } from 'mulling';
 import pkg from '../../package.json';
+import { exactScriptTag } from './exact-script-tag';
 import { goodFor } from './data/loader-uses';
 import { sidebarGroups } from './data/nav.mjs';
 import sizes from './data/sizes.json';
@@ -121,6 +122,8 @@ const components: Record<string, () => string> = {
         ].join('\n');
       })
       .join('\n\n'),
+  // The exact-version script tag with its SRI hash, on the Installation page.
+  ExactScriptTag: () => ['```html', exactScriptTag, '```'].join('\n'),
   // Live demos: the code next to them says the same thing in text.
   StreamDemo: () => '',
   Playground: () => '',
