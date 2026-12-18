@@ -25,9 +25,16 @@ case "$pm" in
   yarn1) npx --yes yarn@1 add --silent "$yarn_spec" "${peers[@]}" ;;
   yarn4)
     export YARN_ENABLE_IMMUTABLE_INSTALLS=false # Yarn 4 turns immutable installs on when it detects CI
-    echo 'nodeLinker: pnp' > .yarnrc.yml        # Plug'n'Play: no node_modules at all
-    corepack use yarn@4 > /dev/null              # records the version in package.json; Node 25+ ships no Corepack
-    corepack yarn add "$yarn_spec" "${peers[@]}" > /dev/null # via Corepack, so a global Yarn 1 isn't used
+    # Plug'n'Play: no node_modules at all. Yarn 4 also won't install a version less than a day old
+    # (npmMinimalAgeGate), which would fail every check run right after a release, so Mulling is exempt.
+    # Its dependencies still wait the day, as they do for users.
+    printf 'nodeLinker: pnp\nnpmPreapprovedPackages:\n  - mulling\n' > .yarnrc.yml
+    corepack use yarn@4 > /dev/null # records the version in package.json; Node 25+ ships no Corepack
+    # Via Corepack, so a global Yarn 1 isn't used. Yarn prints its errors on stdout, so show them on failure.
+    if ! out=$(corepack yarn add "$yarn_spec" "${peers[@]}"); then
+      echo "$out"
+      exit 1
+    fi
     run=(corepack yarn) # PnP resolves packages only inside `yarn node`
     ;;
   *)
