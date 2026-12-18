@@ -2,6 +2,12 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## 1.1.2 — 2026-12-18
+
+### Changed
+
+- **React 19** is tested. The React component runs its tests on React 19, and its types are checked against React 18 and 19
+
 ## 1.1.1 — 2026-12-18
 
 ### Changed
