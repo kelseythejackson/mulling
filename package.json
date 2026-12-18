@@ -125,7 +125,8 @@
     "size": "size-limit",
     "sizes": "node scripts/sizes.mjs",
     "check:sizes": "node scripts/sizes.mjs --check",
-    "prepublishOnly": "npm run check:release && npm run check:actions && npm run lint && npm run typecheck && npm run test:types && npm test && npm run build && npm run test:types:package && npm run check:publint && npm run test:bundle && npm run test:package && npm run size && npm run check:sizes",
+    "check:sri": "node scripts/sri.mjs --check",
+    "prepublishOnly": "npm run check:release && npm run check:actions && npm run lint && npm run typecheck && npm run test:types && npm test && npm run build && npm run check:sri && npm run test:types:package && npm run check:publint && npm run test:bundle && npm run test:package && npm run size && npm run check:sizes",
     "test:types": "tsc -p test/types/tsconfig.json",
     "test:browser": "playwright test",
     "test:browser:update": "playwright test --update-snapshots",
@@ -141,7 +142,7 @@
     "demo:gif": "vite demo/readme-gif --port 5181 --strictPort",
     "check:publint": "publint --strict",
     "changeset": "changeset",
-    "version-packages": "changeset version && node scripts/changelog.mjs && npm install --package-lock-only --ignore-scripts --no-audit --no-fund && biome format --write package.json"
+    "version-packages": "changeset version && node scripts/changelog.mjs && npm install --package-lock-only --ignore-scripts --no-audit --no-fund && biome format --write package.json && npm run build && node scripts/sri.mjs"
   },
   "size-limit": [
     {
