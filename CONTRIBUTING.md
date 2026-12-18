@@ -104,6 +104,23 @@ Every action in `.github/workflows` is pinned to a full commit SHA, with its ver
 
 To add one, look up the commit for the release you want (`git ls-remote https://github.com/OWNER/ACTION refs/tags/vX.Y.Z`) and use that. `npm run check:actions` fails on an unpinned action, and CI runs it. Dependabot keeps the pins up to date, so don't update them by hand.
 
+## Releasing
+
+For maintainers. Releases run from `main`, in four steps:
+
+1. **Merge the Version Packages pull request.** While changesets are waiting on `main`, the release workflow keeps this pull request up to date. It holds the next version and its changelog entry, dated the day it was last updated. Check the entry, fix the date if needed, and add a short summary paragraph under the heading for a bigger release.
+2. **Approve the staged version on npm.** Merging stages the version on npm, where users can't install it yet, then tags it and drafts a GitHub Release. Approve it with 2FA:
+   ```sh
+   npm stage list mulling
+   npm stage approve <stage-id>
+   ```
+3. **Let the post-release workflow finish.** Within the hour, it installs the new version with npm, pnpm and both Yarns, and loads the script-tag file from jsDelivr with its SRI hash. Then it publishes the GitHub Release and deploys the docs. To start it right away, run `gh workflow run post-release.yml`.
+4. **Check the run.** If a check fails, the draft release and the old docs stay as they are, and `npm deprecate` can warn people off the version while you fix it.
+
+The docs deploy only after a release, so they never describe a version users can't install. For a docs-only fix, run `gh workflow run pages.yml`.
+
+For a pre-release, run `npx changeset pre enter next` on a branch and merge it. Versions then publish as `1.2.0-next.0` on the `next` tag, and the docs and `@1` links stay on the last full release. `npx changeset pre exit` ends it.
+
 ## Code of conduct
 
 This project follows the [Contributor Covenant](https://www.contributor-covenant.org/version/2/1/code_of_conduct/). Be kind; assume good intent.

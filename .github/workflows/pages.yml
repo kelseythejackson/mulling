@@ -1,10 +1,11 @@
-# Publishes the docs site (site/) to GitHub Pages on every push to main.
+# Publishes the docs site (site/) to GitHub Pages. post-release.yml runs it once a release is on npm, so the
+# docs never describe a version users can't install yet. For a docs-only fix, run it by hand:
+#   gh workflow run pages.yml
 # One-time setup: Settings → Pages → Source: "GitHub Actions".
 name: Docs site
 
 on:
-  push:
-    branches: [main]
+  workflow_call: # from post-release.yml
   workflow_dispatch:
 
 permissions:
@@ -33,11 +34,12 @@ jobs:
             site/package-lock.json
       - run: npm ci # the API reference reads the library's types, including React's and Vue's
       - run: npm ci --prefix site
+      # Served from https://<owner>.github.io/<repo>/. For a custom domain, set SITE_BASE to '/'.
+      # The repo name comes from GITHUB_REPOSITORY: a scheduled run's event has no repository details.
+      - run: echo "SITE_BASE=/${GITHUB_REPOSITORY#*/}" >> "$GITHUB_ENV"
       - run: npm run build:site
         env:
-          # Served from https://<owner>.github.io/<repo>/. For a custom domain, set SITE_BASE to '/'.
           SITE_URL: https://${{ github.repository_owner }}.github.io
-          SITE_BASE: /${{ github.event.repository.name }}
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
