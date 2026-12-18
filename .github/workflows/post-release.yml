@@ -1,0 +1,131 @@
+# Finishes a release once a maintainer has approved the staged version on npm. It checks that the published
+# package installs with every package manager and that the script-tag file loads from jsDelivr with its SRI
+# hash, then updates jsDelivr's @1 and @latest links, publishes the draft GitHub Release and deploys the docs.
+# Runs every hour and does nothing while no approved version is waiting. To run it right after approving:
+#   gh workflow run post-release.yml
+name: Post-release
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: post-release
+  cancel-in-progress: false
+
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # listing draft releases needs write access
+    outputs:
+      version: ${{ steps.find.outputs.version }}
+      integrity: ${{ steps.find.outputs.integrity }}
+    steps:
+      - id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # The oldest draft release whose version is now public on npm, if any.
+          for tag in $(gh release list -R "$GITHUB_REPOSITORY" --json tagName,isDraft \
+              -q '[.[] | select(.isDraft)] | reverse | .[].tagName'); do
+            version="${tag#v}"
+            if npm view "mulling@$version" version > /dev/null 2>&1; then
+              notes=$(gh release view "$tag" -R "$GITHUB_REPOSITORY" --json body -q .body)
+              integrity=$(grep -o 'sha384-[A-Za-z0-9+/=]*' <<< "$notes" | head -1)
+              echo "version=$version" >> "$GITHUB_OUTPUT"
+              echo "integrity=$integrity" >> "$GITHUB_OUTPUT"
+              echo "Finishing the release of mulling@$version" >> "$GITHUB_STEP_SUMMARY"
+              break
+            fi
+          done
+
+  install:
+    needs: find
+    if: needs.find.outputs.version != ''
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        pm: [npm, pnpm, yarn1, yarn4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24 # the newest Node that ships Corepack, which Yarn 4 needs
+      - run: npm install -g pnpm@12
+        if: matrix.pm == 'pnpm'
+      - run: bash scripts/smoke-install.sh "$PM" "mulling@$VERSION"
+        env:
+          PM: ${{ matrix.pm }}
+          VERSION: ${{ needs.find.outputs.version }}
+          COREPACK_ENABLE_DOWNLOAD_PROMPT: 0 # Corepack would otherwise ask before downloading Yarn 4
+
+  cdn:
+    needs: find
+    if: needs.find.outputs.version != ''
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.find.outputs.version }}
+      INTEGRITY: ${{ needs.find.outputs.integrity }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/smoke-cdn.mjs "$VERSION" "$INTEGRITY"
+      - name: The published version has provenance from this repo's CI
+        run: |
+          predicate=$(npm view "mulling@$VERSION" dist.attestations.provenance.predicateType)
+          test -n "$predicate" || { echo "mulling@$VERSION has no provenance"; exit 1; }
+
+  publish:
+    needs: [find, install, cdn]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.find.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      # jsDelivr caches @1 and @latest for up to 7 days. Purging makes them serve the new version now.
+      # Pre-releases (1.2.0-next.0) never move those links, so they skip this.
+      - name: Update jsDelivr's @1 and @latest links
+        if: ${{ !contains(needs.find.outputs.version, '-') }}
+        run: |
+          major="${VERSION%%.*}"
+          for alias in "$major" latest; do
+            curl -fsS "https://purge.jsdelivr.net/npm/mulling@$alias/dist/mulling.umd.js" > /dev/null
+          done
+          for _ in $(seq 20); do
+            # Read the whole file: with pipefail, `curl | head` fails when head stops reading early.
+            file=$(curl -fsS "https://cdn.jsdelivr.net/npm/mulling@$major/dist/mulling.umd.js" || true)
+            if [[ "${file:0:200}" == *"mulling v$VERSION "* ]]; then exit 0; fi
+            sleep 30
+          done
+          echo "jsDelivr's @$major link still doesn't serve $VERSION"; exit 1
+      - name: Publish the GitHub Release
+        run: |
+          latest="--latest"
+          case "$VERSION" in *-*) latest="" ;; esac
+          gh release edit "v$VERSION" -R "$GITHUB_REPOSITORY" --draft=false $latest
+
+  docs:
+    needs: [find, publish]
+    if: ${{ !contains(needs.find.outputs.version, '-') }} # the docs describe the latest release only
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
