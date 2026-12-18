@@ -3,18 +3,7 @@ export type Painter = (ctx: CanvasRenderingContext2D, size: number, seconds: num
 
 /** Names of the loaders that ship with the library. */
 export type BuiltInLoaderType =
-  | 'breath'
-  | 'orbit'
-  | 'ember'
-  | 'skim'
-  | 'tide'
-  | 'blink'
-  | 'murmur'
-  | 'sweep'
-  | 'coil'
-  | 'scribble'
-  | 'pond'
-  | 'hum';
+  'breath' | 'orbit' | 'ember' | 'skim' | 'tide' | 'blink' | 'murmur' | 'sweep' | 'coil' | 'scribble' | 'pond' | 'hum';
 export type CssLoaderType = 'breath' | 'orbit' | 'ember' | 'skim' | 'tide' | 'blink';
 export type CanvasLoaderType = 'murmur' | 'sweep' | 'coil' | 'scribble' | 'pond' | 'hum';
 

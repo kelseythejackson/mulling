@@ -479,7 +479,7 @@ const check = (ok, what) => {
                 const s = document.querySelector('mulling-status')?.getAttribute('state');
                 // A snippet that shows words next to the loader must show them, not an empty span.
                 const words = document.getElementById('words');
-                resolve((!s || ['thinking', 'searching', 'writing'].includes(s)) && (!words || words.textContent.trim() !== ''));
+                resolve((!s || ['thinking', 'searching', 'writing'].includes(s)) && words?.textContent.trim() !== '');
               }, 500),
             ),
         )

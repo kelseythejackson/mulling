@@ -91,7 +91,7 @@ describe('<Mulling> (Vue): pass-through attributes', () => {
 
   it('removes an aria-* attribute when it goes away', async () => {
     const { props, host } = render({ state: 'thinking', 'aria-describedby': 'help' });
-    // biome-ignore lint/performance/noDelete: the test is about the attribute being removed, not set to undefined
+    // The test is about the attribute being removed, not set to undefined.
     delete props['aria-describedby'];
     await nextTick();
     expect(host()!.hasAttribute('aria-describedby')).toBe(false);
