@@ -1,14 +1,14 @@
 /* Three styles, switched from the header (src/components/StyleSelect.astro), each with a dark and a light mode:
-     Moonwalk, the default: a two-ink screenprint. Navy and coral, Bricolage Grotesque, round shapes.
+     Moonwalk: a two-ink screenprint. Navy and coral, Bricolage Grotesque, round shapes.
      Orbit: a technical drawing. Midnight blue, hairline rules, a lunar-green accent, Unbounded and IBM Plex.
-     Graphite: a quiet instrument. Graphite black or white paper, one periwinkle signal, Geist, small radii.
+     Graphite, the default: a quiet instrument. Graphite black or white paper, one periwinkle signal, Geist, small radii.
    <html data-style> is set before first paint by the head script in astro.config.mjs. The spacing, radius and
    control-height scales are shared; the styles change colors, type and how round things are.
    Every text color below meets WCAG AA (4.5:1) on every surface it's used on, control borders 3:1; see the
    contrast check in site/scripts/check-site.mjs, which runs axe on the built pages in every style and mode.
    Fonts: src/styles/fonts.css. */
 
-/* ================= Moonwalk, dark (the default) ================= */
+/* ================= Moonwalk, dark (the base the other styles override) ================= */
 :root {
   --sl-font: "Bricolage Grotesque Variable", system-ui, sans-serif;
   --sl-font-mono: "Space Mono", ui-monospace, monospace;

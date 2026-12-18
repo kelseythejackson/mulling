@@ -223,12 +223,20 @@ const check = (ok, what) => {
     check(clipped === 0, `mobile: no code block is cut off on Installation (${clipped} clipped)`);
     await p2.close();
   }
-  // The landing hero is drawn once per style; checks use whichever is showing.
-  await page.locator('[data-stage]:visible [data-state="error"]').click();
-  check(
-    (await page.locator('[data-stage]:visible [data-live]').first().getAttribute('state')) === 'error',
-    'landing: the state buttons change the loader',
-  );
+  // The landing hero is drawn once per style, and each must work. Reduced motion stops the autoplay, so only the
+  // click can change the state. The last button is Error, except in Graphite, whose picker ends at Done.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const [style, last] of [
+    ['graphite', 'done'],
+    ['moonwalk', 'error'],
+    ['orbit', 'error'],
+  ]) {
+    await page.evaluate((v) => localStorage.setItem('mulling-site-style', v), style);
+    await page.reload({ waitUntil: 'load' });
+    await page.locator('[data-state-group]:visible [role=radio]').last().click();
+    const state = await page.locator('[data-stage]:visible [data-live]').first().getAttribute('state');
+    check(state === last, `landing (${style}): the state buttons change the loader (${state})`);
+  }
   await ctx.close();
 }
 {
@@ -316,7 +324,7 @@ const check = (ok, what) => {
   await ctx.close();
 }
 {
-  // The style switcher: Moonwalk by default, Orbit when chosen, and remembered on the next page.
+  // The style switcher: Graphite by default, Orbit or Moonwalk when chosen, and remembered on the next page.
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   await page.goto(`${base}/`, { waitUntil: 'load' });
   const look = () =>
@@ -324,17 +332,21 @@ const check = (ok, what) => {
       const font = getComputedStyle(document.querySelector('.hero h1')).fontFamily;
       return `${document.documentElement.dataset.style}:${font.split(',')[0].replaceAll('"', '')}`;
     });
-  const before = await look();
-  await page.locator('mulling-style-select select').filter({ visible: true }).selectOption('orbit');
+  const select = page.locator('mulling-style-select select').filter({ visible: true });
+  const before = `${await look()}:${await select.inputValue()}`;
+  await select.selectOption('orbit');
   const after = await look();
   await page.goto(`${base}/guides/ai-states/`, { waitUntil: 'load' });
-  const kept = [
-    await page.evaluate(() => document.documentElement.dataset.style),
-    await page.locator('mulling-style-select select').filter({ visible: true }).inputValue(),
-  ].join();
+  const kept = [await page.evaluate(() => document.documentElement.dataset.style), await select.inputValue()].join();
+  await select.selectOption('moonwalk');
+  await page.reload({ waitUntil: 'load' });
+  const moonwalk = [await page.evaluate(() => document.documentElement.dataset.style), await select.inputValue()].join();
   check(
-    before === 'moonwalk:Bricolage Grotesque Variable' && after === 'orbit:Unbounded Variable' && kept === 'orbit,orbit',
-    `style switcher: Moonwalk by default, switches to Orbit, remembered on the next page (${before} → ${after} → ${kept})`,
+    before === 'graphite:Sora Variable:graphite' &&
+      after === 'orbit:Unbounded Variable' &&
+      kept === 'orbit,orbit' &&
+      moonwalk === 'moonwalk,moonwalk',
+    `style switcher: Graphite by default, other choices are remembered (${before} → ${after} → ${kept} → ${moonwalk})`,
   );
   await page.evaluate(() => localStorage.removeItem('mulling-site-style'));
   await page.close();

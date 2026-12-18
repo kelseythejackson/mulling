@@ -9,9 +9,9 @@ import Select from '@astrojs/starlight/components/Select.astro';
     icon="star"
     label="Site style"
     options={[
-      { label: 'Moonwalk', value: 'moonwalk', selected: true },
+      { label: 'Moonwalk', value: 'moonwalk', selected: false },
       { label: 'Orbit', value: 'orbit', selected: false },
-      { label: 'Graphite', value: 'graphite', selected: false },
+      { label: 'Graphite', value: 'graphite', selected: true },
     ]}
     width="8.75em"
   />
@@ -20,7 +20,7 @@ import Select from '@astrojs/starlight/components/Select.astro';
 <script>
   type Style = 'moonwalk' | 'orbit' | 'graphite';
   const KEY = 'mulling-site-style';
-  const parse = (v: unknown): Style => (v === 'orbit' || v === 'graphite' ? v : 'moonwalk');
+  const parse = (v: unknown): Style => (v === 'moonwalk' || v === 'orbit' ? v : 'graphite');
 
   /** Every switcher on the page (the header has one, the mobile menu another) shows the current style. */
   const sync = (style: Style) => {

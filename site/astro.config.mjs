@@ -1,6 +1,6 @@
-// Docs site for mulling, in three styles readers switch between in the header: Moonwalk (a navy and coral
-// screenprint, the default), Orbit (a technical drawing on midnight blue) and Graphite (graphite and periwinkle,
-// a quiet instrument). All in light and dark.
+// Docs site for mulling, in three styles readers switch between in the header: Graphite (graphite and
+// periwinkle, a quiet instrument, the default), Moonwalk (a navy and coral screenprint) and Orbit (a technical
+// drawing on midnight blue). All in light and dark.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import starlight from '@astrojs/starlight';
@@ -37,10 +37,10 @@ export default defineConfig({
           content: `(()=>{try{const s=window.localStorage,k='__mulling_probe__';s.setItem(k,k);s.removeItem(k)}catch{const m=new Map();const mem={getItem:(k)=>(m.has(k)?m.get(k):null),setItem:(k,v)=>{m.set(k,String(v))},removeItem:(k)=>{m.delete(k)},clear:()=>m.clear(),key:(i)=>[...m.keys()][i]??null,get length(){return m.size}};try{Object.defineProperty(window,'localStorage',{value:mem,configurable:true})}catch{}}})();`,
         },
         {
-          // The reader's style (Moonwalk, Orbit or Graphite), applied before first paint so the page never flashes the other one.
+          // The reader's style (Moonwalk, Orbit or Graphite; Graphite until they choose), applied before first paint so the page never flashes the other one.
           // Runs after the storage fix above, so it works where storage is blocked too.
           tag: 'script',
-          content: `(()=>{let s=null;try{s=localStorage.getItem('mulling-site-style')}catch{}document.documentElement.dataset.style=s==='orbit'||s==='graphite'?s:'moonwalk'})();`,
+          content: `(()=>{let s=null;try{s=localStorage.getItem('mulling-site-style')}catch{}document.documentElement.dataset.style=s==='moonwalk'||s==='orbit'?s:'graphite'})();`,
         },
       ],
       expressiveCode: {
