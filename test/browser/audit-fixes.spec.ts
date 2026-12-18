@@ -209,8 +209,8 @@ test.describe('4. screen readers', () => {
       return { inDialog: region !== null, text: region?.textContent };
     });
     expect(r).toEqual({ inDialog: true, text: 'Searching' });
-    const snapshot = await page.accessibility.snapshot({ interestingOnly: true });
-    expect(JSON.stringify(snapshot)).toContain('Searching');
+    // The dialog's accessibility tree, as screen readers get it. (page.accessibility was removed in Playwright 1.5x.)
+    expect(await page.locator('dialog').ariaSnapshot()).toContain('Searching');
   });
 
   test('the live region exists before its first message is written', async ({ page }) => {
