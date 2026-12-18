@@ -704,7 +704,9 @@ html {
   html[data-has-hero] .sidebar {
     display: none;
   }
-  html[data-has-hero] {
+  /* Starlight sets the offset with a scoped `[data-astro-cid-…][data-has-sidebar]` rule (0,2,0), so this
+     must outrank it, or the page keeps a blank sidebar-wide gutter on the left and sits off-centre. */
+  :root[data-has-hero][data-has-sidebar] {
     --sl-content-inline-start: 0rem;
   }
 }
