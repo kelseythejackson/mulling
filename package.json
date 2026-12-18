@@ -1,6 +1,6 @@
 {
   "name": "mulling",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Loading states for AI chat and agents: thinking, searching, writing, done and error. Accessible, with calm reduced-motion versions. React, Vue and a web component.",
   "type": "module",
   "main": "./dist/mulling.cjs",
