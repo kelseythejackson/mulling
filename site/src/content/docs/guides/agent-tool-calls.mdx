@@ -1,0 +1,209 @@
+---
+title: Show tool calls in an agent loop
+description: Say which tool an AI agent is using as it works, with one loader that follows the whole loop.
+---
+
+An agent is an AI that works in a loop: it thinks, uses a tool, reads the result, and repeats until it can answer. Show each step, so a wait of many seconds makes sense.
+
+This example answers questions from Wikipedia, with one tool that searches and one that reads an article. It's a complete Next.js chat in three files, written for version 7 of the [Vercel AI SDK](https://ai-sdk.dev/). In a Next.js app, install the packages:
+
+```sh
+npm install mulling ai @ai-sdk/react zod
+```
+
+```tsx title="app/page.tsx"
+'use client';
+
+import { useState } from 'react';
+import { useChat } from '@ai-sdk/react';
+import { isToolUIPart, type ChatStatus } from 'ai';
+import { Mulling } from 'mulling/react';
+import type { LoaderState } from 'mulling';
+import type { AgentMessage } from '@/lib/agent';
+
+type Part = AgentMessage['parts'][number];
+
+const labels: Record<LoaderState, string> = {
+  thinking: 'Thinking',
+  searching: 'Using a tool',
+  writing: 'Writing the answer',
+  done: 'Answer ready',
+  error: "Couldn't finish the answer. Try again",
+};
+
+// What to say while each tool runs. The names match the tools in lib/agent.ts.
+const toolWords: Partial<Record<Part['type'], string>> = {
+  'tool-searchWikipedia': 'Searching Wikipedia',
+  'tool-readArticle': 'Reading an article',
+};
+
+const isRunning = (part: Part) =>
+  isToolUIPart(part) && (part.state === 'input-streaming' || part.state === 'input-available');
+
+// What the agent is doing, and the words for it.
+function agentStatus(status: ChatStatus, messages: AgentMessage[]): { state: LoaderState; words: string } {
+  const say = (state: LoaderState, words = labels[state]) => ({ state, words });
+  const last = messages.at(-1);
+  if (status === 'error') return say('error');
+  if (last?.role !== 'assistant') return say('thinking'); // no reply has started yet
+
+  const lastStep = last.parts.findLast((part) => part.type === 'text' || isToolUIPart(part));
+  // A loop that ends on a tool call ran out of steps before it could answer.
+  if (status === 'ready') return say(lastStep?.type === 'text' ? 'done' : 'error');
+
+  const running = last.parts.findLast(isRunning);
+  if (running) return say('searching', toolWords[running.type]);
+  return say(last.parts.at(-1)?.type === 'text' ? 'writing' : 'thinking');
+}
+
+// One line for each tool call, so people can see what the answer is based on.
+function ToolCall({ part, live }: { part: Part; live: boolean }) {
+  if (part.type !== 'tool-searchWikipedia' && part.type !== 'tool-readArticle') return null;
+  const what = part.type === 'tool-searchWikipedia' ? `Search: ${part.input?.query ?? ''}` : `Read: ${part.input?.title ?? ''}`;
+  const result = part.state === 'output-available' ? 'done' : part.state === 'output-error' ? 'failed' : live ? 'working' : 'stopped';
+  return <li>{what} ({result})</li>;
+}
+
+export default function Agent() {
+  const { messages, status, sendMessage, regenerate, stop } = useChat<AgentMessage>();
+  const [asked, setAsked] = useState(false);
+  const busy = status === 'submitted' || status === 'streaming';
+  const { state, words } = agentStatus(status, messages);
+
+  async function ask(question: string) {
+    setAsked(true);
+    await stop(); // a new question replaces one still running
+    sendMessage({ text: question });
+  }
+
+  return (
+    <main>
+      <div aria-busy={busy}>
+        {messages.map((message) => (
+          <div key={message.id}>
+            <strong>{message.role === 'user' ? 'You' : 'AI'}</strong>
+            {message.parts.some(isToolUIPart) && (
+              <ul>
+                {message.parts.map((part, i) => (
+                  <ToolCall key={i} part={part} live={busy && message === messages.at(-1)} />
+                ))}
+              </ul>
+            )}
+            {message.parts.map((part, i) => (part.type === 'text' ? <p key={i}>{part.text}</p> : null))}
+          </div>
+        ))}
+      </div>
+
+      {/* Rendered from the first question on, so nothing is announced before then. */}
+      {asked && (
+        <p>
+          <Mulling state={state} labels={{ ...labels, [state]: words }} />{' '}
+          {/* The same words for sighted readers; the loader already says them aloud. */}
+          <span aria-hidden="true">{words}</span>
+        </p>
+      )}
+      {asked && state === 'error' && <button onClick={() => regenerate()}>Try again</button>}
+
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          ask(String(new FormData(event.currentTarget).get('question')));
+          event.currentTarget.reset();
+        }}
+      >
+        <label>Your question <input name="question" required /></label>
+        <button>Ask</button>
+      </form>
+    </main>
+  );
+}
+```
+
+```ts title="lib/agent.ts"
+import { isStepCount, tool, ToolLoopAgent, type InferAgentUIMessage } from 'ai';
+import { z } from 'zod';
+
+async function wikipedia(params: Record<string, string>) {
+  const query = new URLSearchParams({ action: 'query', format: 'json', formatversion: '2', ...params });
+  const res = await fetch(`https://en.wikipedia.org/w/api.php?${query}`);
+  if (!res.ok) throw new Error(`Wikipedia answered ${res.status}`);
+  return (await res.json()).query;
+}
+
+export const agent = new ToolLoopAgent({
+  model: 'anthropic/claude-sonnet-5.5',
+  instructions: 'Answer from Wikipedia. Search first, then read the articles you need. Name the articles you used.',
+  tools: {
+    searchWikipedia: tool({
+      description: 'Find Wikipedia articles about a topic',
+      inputSchema: z.object({ query: z.string() }),
+      execute: async ({ query }) => {
+        const { search } = await wikipedia({ list: 'search', srsearch: query, srlimit: '5' });
+        return search.map((result: { title: string }) => result.title) as string[];
+      },
+    }),
+    readArticle: tool({
+      description: 'Read the introduction of a Wikipedia article, by its exact title',
+      inputSchema: z.object({ title: z.string() }),
+      execute: async ({ title }) => {
+        const { pages } = await wikipedia({ prop: 'extracts', exintro: '1', explaintext: '1', redirects: '1', titles: title });
+        return (pages[0]?.extract ?? 'No article has that title.') as string;
+      },
+    }),
+  },
+  stopWhen: isStepCount(10), // at most 10 turns of the loop
+});
+
+export type AgentMessage = InferAgentUIMessage<typeof agent>;
+```
+
+```ts title="app/api/chat/route.ts"
+import { createAgentUIStreamResponse } from 'ai';
+import { agent } from '@/lib/agent';
+
+export async function POST(req: Request) {
+  const { messages } = await req.json();
+  // abortSignal stops the agent when the question is replaced.
+  return createAgentUIStreamResponse({ agent, uiMessages: messages, abortSignal: req.signal });
+}
+```
+
+A model written as a string goes through Vercel's AI Gateway, which needs an `AI_GATEWAY_API_KEY` in `.env.local`. To call a provider directly, install its package and pass its model instead; see [Providers and models](https://ai-sdk.dev/docs/foundations/providers-and-models).
+
+Wikipedia limits how often one server can call it, so use it to try the recipe and swap in your own tools before you ship.
+
+## How the states line up
+
+Each reply is a list of parts, in order: text, reasoning and tool calls. The loader follows the newest ones.
+
+| The agent is | Show | People hear |
+| --- | --- | --- |
+| Deciding what to do next | `thinking` | Thinking |
+| Running a tool | `searching` | The words for that tool, such as “Searching Wikipedia” |
+| Streaming text | `writing` | Writing the answer |
+| Finished, with an answer | `done` | Answer ready |
+| Failed, or out of steps before answering | `error` | Couldn't finish the answer. Try again |
+
+`searching` suits any tool, not only searches: the words say what's happening. When one tool follows another, the loader stays and only the words change, and screen readers hear the new ones.
+
+## Use one loader for the whole loop
+
+Show one loader for the agent, and list the tool calls as plain text. A loader on every call fills the page with movement, and screen readers hear each one.
+
+Keep the words about the tool, not what it was asked. A tool's input arrives a few letters at a time, so words that include it would be announced over and over. The list is the place for that detail.
+
+## When a tool fails
+
+A failed tool isn't a failed answer. The agent sees the error and often tries something else, so the call is marked “failed” in the list while the loader carries on. Save `error` for when there's no answer.
+
+## Make it yours
+
+- **Your own tools:** add each one to `lib/agent.ts`, then its words to `toolWords` and its line to `ToolCall`. A tool with no words says “Using a tool”.
+- **Tools that ask first:** if a tool needs the person's approval, the loop stops and waits for them. Hide the loader while a part's `state` is `approval-requested`, because the AI isn't working. See [Tool approvals](https://ai-sdk.dev/docs/agents/tool-approvals).
+- **A Stop button:** call `stop()`, then `setAsked(false)`, so a stopped loop isn't reported as an error.
+
+## Next
+
+- [Show a thinking state in an AI SDK chat](../ai-sdk-chat/): the same chat without tools.
+- [AI states](../ai-states/): the loader and words for each state, and how to change them.
+- [Accessibility](../../accessibility/#what-your-app-should-do): what your app should do around the loader.
